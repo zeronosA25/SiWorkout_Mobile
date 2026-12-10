@@ -1,7 +1,8 @@
 # Coding Conventions SiWorkout
 
-**Status:** Sprint 0 — berlaku untuk seluruh sprint berikutnya  
-**Tanggal:** 9 Desember 2026
+**Status:** Sprint 0 — berlaku untuk seluruh sprint berikutnya
+
+**Tanggal:** 10 Desember 2026
 
 ---
 

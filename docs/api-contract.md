@@ -1,8 +1,11 @@
 # API Contract SiWorkout
 
-**Status:** Sprint 0 — draft kontrak  
-**Tanggal:** 9 Desember 2026  
-**Sumber:** BRD Mobile bagian 8 dan 9, PRD Web v1.2 bagian 7.17, implementasi Laravel saat ini  
+**Status:** Sprint 0 — draft kontrak (revisi 10 Desember 2026)
+
+**Tanggal audit:** 9 Desember 2026
+
+**Sumber:** BRD Mobile bagian 8 dan 9, PRD Web v1.2 bagian 7.17, implementasi Laravel saat ini
+
 **Keputusan terkait:** D2 (adapter envelope), D3 (checklist level detail), D5 (base URL configurable)
 
 > **Penting:** Dokumen ini mencatat kondisi API saat ini dan target kontrak. Target belum diimplementasikan. Perubahan Laravel baru dilakukan pada Sprint 6 setelah approval.
@@ -148,7 +151,7 @@ Respons 429 harus ditampilkan sebagai pesan yang jelas, bukan error generik.
 
 Kolom **Status** merujuk implementasi Laravel Sprint 0.
 
-### 3.1 Auth dan Profil
+### 3.1 Auth dan Profil (6 endpoint)
 
 #### POST `/api/v1/auth/register`
 - Auth: publik
@@ -191,7 +194,7 @@ Kolom **Status** merujuk implementasi Laravel Sprint 0.
 - Aksi: hapus akun pengguna sesuai BRD.
 - Status: **belum ada**.
 
-### 3.2 Katalog Otot dan Gerakan
+### 3.2 Katalog Otot dan Gerakan (3 endpoint)
 
 #### GET `/api/v1/muscles`
 - Auth: publik; token opsional untuk mobile
@@ -231,7 +234,7 @@ Kolom **Status** merujuk implementasi Laravel Sprint 0.
   - `equipments`: `[{id,name}]`
 - Status: **ada di `/api/workouts/{slug}`**, path berbeda dan konten HTML.
 
-### 3.3 Template Jadwal dan Checklist
+### 3.3 Template Jadwal dan Checklist (5 endpoint)
 
 #### GET `/api/v1/schedule-templates`
 - Auth: publik; token opsional untuk mobile
@@ -314,7 +317,7 @@ Kolom **Status** merujuk implementasi Laravel Sprint 0.
   - Server mengembalikan state kanonik agar klien dapat memperbarui cache.
 - Status: **belum ada**.
 
-### 3.4 FAQ, Feedback, Settings
+### 3.4 FAQ, Feedback, Settings (3 endpoint)
 
 #### GET `/api/v1/faqs?search=`
 - Auth: publik
@@ -345,9 +348,9 @@ Kolom **Status** merujuk implementasi Laravel Sprint 0.
   - `alamat_fisik`, `jam_operasional`, `deskripsi_singkat_website`
   - `stats`: `total_workouts`, `total_muscles`, `total_schedules`
 - Status: **belum ada endpoint**; data tersedia di tabel `pengaturan_website` dan statistik dihitung `HomeController`.
-- Catatan: field versi minimum aplikasi (D8) belum dimasukkan.
+- Catatan D8: mekanisme *minimum app version* **belum diputuskan**. Tidak ada endpoint, field respons, atau konfigurasi final yang ditetapkan di dokumen ini. Jangan menambah field atau endpoint versi minimum sampai D8 disetujui. Implementasi *version check* juga tidak termasuk Sprint 1.
 
-### 3.5 Device Token (Reserved v1.1)
+### 3.5 Device Token (1 endpoint, Reserved v1.1)
 
 #### POST `/api/v1/device-tokens`
 - Auth: token
@@ -360,12 +363,14 @@ Kolom **Status** merujuk implementasi Laravel Sprint 0.
 
 | Kelompok | Target | Tersedia sekarang | Gap |
 |---|---|---|---|
-| Auth & profil | 6 | 0 | Semua belum ada |
-| Katalog | 5 | 5 parsial | Path, filter, bentuk respons |
-| Jadwal & checklist | 3 | 0 | Subscribe, GET checklist, sync |
-| FAQ/feedback/settings | 3 | 2 parsial | Search, token feedback, settings |
-| Device token | 1 | 0 | Reserved |
+| Auth dan profil | 6 | 0 | Semua belum ada |
+| Katalog | 3 | 3 parsial | Path, filter, bentuk respons |
+| Jadwal dan checklist | 5 | 2 parsial | Subscribe, GET checklist, sync belum ada |
+| FAQ, feedback, dan settings | 3 | 2 parsial | Search, token feedback, dan settings belum ada |
+| Device token | 1 | 0 | Reserved v1.1 |
 | **Total** | **18** | **7 endpoint lama** | **Belum `/api/v1`, belum Sanctum** |
+
+**Rincian 7 endpoint lama terhadap kelompok target:** katalog 3 endpoint (`/api/muscles`, `/api/muscles/{slug}`, `/api/workouts/{slug}`), jadwal 2 endpoint (`/api/schedules`, `/api/schedules/{slug}`), FAQ/feedback 2 endpoint (`/api/faq`, `/api/saran`). Tidak ada endpoint auth/profil, checklist, settings, atau device token.
 
 ---
 

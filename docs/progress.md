@@ -1,8 +1,10 @@
 # Progress SiWorkout Mobile
 
-**Terakhir diperbarui:** 9 Desember 2026  
-**Sprint aktif:** Sprint 0 — Project Audit and Planning  
-**Status:** Dokumen Sprint 0 selesai; **Sprint 1 belum dimulai** dan menunggu approval terpisah.
+**Terakhir diperbarui:** 10 Desember 2026
+
+**Sprint aktif:** Sprint 0 — Project Audit and Planning
+
+**Status:** Revisi dokumentasi Sprint 0 selesai; menunggu review dan approval pemilik proyek. **Sprint 1 belum dimulai** dan menunggu approval terpisah.
 
 ---
 
@@ -10,7 +12,7 @@
 
 | Sprint | Status | Catatan |
 |---|---|---|
-| Sprint 0 — Project Audit and Planning | **Selesai (menunggu persetujuan dokumen)** | Audit read-only + 5 dokumen dibuat |
+| Sprint 0 — Project Audit and Planning | **Revisi selesai (menunggu review/approval)** | Audit read-only + 5 dokumen + revisi konsistensi |
 | Sprint 1 — Flutter Foundation | **Belum dimulai** | Rekomendasi sudah disusun; menunggu approval |
 | Sprint 2–9 | Belum dimulai | Mengikuti roadmap |
 
@@ -35,20 +37,22 @@
 - [x] Membuat `docs/api-contract.md`
 - [x] Membuat `docs/coding-conventions.md`
 - [x] Membuat `docs/progress.md`
-- [ ] Approval pemilik proyek untuk Sprint 0
+- [x] Revisi Sprint 0: rename `AGENTS.md`, koreksi endpoint, penegasan D8, dan pemecahan scope Sprint 1
+- [ ] Review dan approval pemilik proyek untuk revisi Sprint 0
 - [ ] Approval terpisah untuk Sprint 1
 
 ---
 
-## 3. File yang Dibuat pada Sprint 0
+## 3. File Sprint 0 (Dibuat/Direvisi)
 
 | File | Status |
 |---|---|
-| `docs/architecture.md` | Dibuat |
-| `docs/development-roadmap.md` | Dibuat |
-| `docs/api-contract.md` | Dibuat |
-| `docs/coding-conventions.md` | Dibuat |
-| `docs/progress.md` | Dibuat |
+| `docs/architecture.md` | Dibuat; direvisi 10 Desember 2026 |
+| `docs/development-roadmap.md` | Dibuat; direvisi 10 Desember 2026 |
+| `docs/api-contract.md` | Dibuat; direvisi 10 Desember 2026 |
+| `docs/coding-conventions.md` | Dibuat; tanggal diperbarui |
+| `docs/progress.md` | Dibuat; direvisi 10 Desember 2026 |
+| `AGENTS.md` | Di-rename dari nama file lama (lowercase) menjadi `AGENTS.md` |
 
 **Tidak ada source code yang diubah.** Tidak ada package yang diinstal. Tidak ada database yang diubah. Tidak ada migration yang dijalankan. Tidak ada file `.env` yang diubah.
 
@@ -62,7 +66,7 @@
 - Belum ada GetX, Dio, secure storage, SQLite, cache, video player, atau GraphQL client.
 - Belum ada struktur fitur, routing, tema, aset, atau konfigurasi API.
 - Flutter 3.24.3 / Dart 3.5.3; dipertahankan sesuai D1.
-- Folder Flutter belum merupakan repository Git.
+- Folder Flutter sudah merupakan repository Git pada branch `main`; perubahan Sprint 0 belum di-commit.
 - Android masih memakai `applicationId com.example.siworkout_mobile` dan release signed debug.
 
 ### 4.2 Dokumentasi
@@ -91,6 +95,7 @@
 
 ### 4.5 REST API
 - 7 endpoint tersedia; target 18 endpoint `/api/v1`.
+- Rekap target: auth dan profil 6, katalog 3, jadwal dan checklist 5, FAQ/feedback/settings 3, device token 1.
 - Katalog tersedia sebagian, tetapi path dan bentuk respons berbeda.
 - FAQ belum mendukung pencarian.
 - Feedback belum memakai token.
@@ -124,7 +129,7 @@
 | D5 | Base URL configurable; default `/api`, siap `/api/v1` | **Disetujui** | Satu titik konfigurasi |
 | D6 | GraphQL: konsumen, scope, auth, library | **Ditunda** | Sprint 7 belum bisa direncanakan detail |
 | D7 | FastAPI: use case dan arah integrasi | **Ditunda** | Sprint 8 blocked |
-| D8 | Mekanisme cek versi minimum aplikasi | **Ditunda** | Belum masuk kontrak settings |
+| D8 | Mekanisme cek versi minimum aplikasi | **Ditunda — belum diputuskan** | Tidak diimplementasikan pada Sprint 1; harus diputuskan sebelum fitur version check; tidak ada endpoint/konfigurasi final |
 | D9 | Representasi HTML `guide`/`common_mistakes` | **Ditunda** | Perlu diputuskan sebelum Sprint 4 |
 
 ---
@@ -161,9 +166,9 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 | Settings publik | Belum ada | Home/statistik, Sprint 3/6 |
 | D6 GraphQL | Ditunda | Sprint 7 |
 | D7 FastAPI | Ditunda | Sprint 8 |
-| D8 versi minimum | Ditunda | Splash/version check |
+| D8 versi minimum | Ditunda; mekanisme belum diputuskan | Tidak diimplementasikan pada Sprint 1; perlu keputusan sebelum fitur version check |
 | D9 HTML | Ditunda | Sprint 4 |
-| Git Flutter | Belum ada | Sprint 1 (rekomendasi) |
+| Git Flutter | Sudah ada (branch `main`); perubahan belum di-commit | Commit Sprint 0 menunggu review |
 | Backend root ownership | Perlu izin | Sprint 6 |
 
 ---
@@ -174,20 +179,23 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 
 **Tujuan:** fondasi Flutter yang bersih, testable, dan siap dihubungkan ke Laravel tanpa membuat layar fitur final.
 
-**Scope utama:**
-- Struktur feature-first dan layer terpisah.
-- GetX, Dio, secure storage, cache/outbox scaffold, routing, error mapper.
-- Envelope adapter untuk format lama dan target.
-- Model/repository/provider skeleton.
-- App shell dan halaman placeholder.
-- Unit test foundation.
-- Update `docs/progress.md`.
+**Scope utama — fondasi wajib (F1–F8):**
+- F1 struktur proyek dan hygiene.
+- F2 config/base URL.
+- F3 Dio client dan interceptor.
+- F4 envelope adapter dan error mapper.
+- F5 secure token storage.
+- F6 GetX bootstrap, routing, auth guard/401 scaffold.
+- F7 app shell dan placeholder.
+- F8 test foundation dan dokumentasi.
 
-**Tidak termasuk:** design system final, layar fitur, offline sync penuh, perubahan Laravel/GraphQL/FastAPI, install package tanpa approval.
+**Scaffold opsional (boleh ditunda):** DTO model, repository/provider interface, binding/controller placeholder, helper SQLite/outbox, connectivity/cache policy.
 
-**Estimasi:** S–M, 1 sprint, ±20–30 file.
+**Ditunda:** design system, layar fitur, integrasi API nyata/autentikasi, offline sync penuh, version check (D8), GraphQL (D6), FastAPI (D7), perubahan Laravel/database/.env.
 
-**Definition of Done:** struktur dan app shell berjalan, analyzer bersih, test foundation lulus, tidak ada perubahan di luar Flutter, progress diperbarui, laporan dan approval berikutnya diminta.
+**Estimasi:** M, 1 sprint. Wajib ±18–22 file; opsional ±4–8 file; total maksimum ±22–30 file.
+
+**Definition of Done:** F1–F8 selesai, app shell berjalan, analyzer bersih, test foundation lulus, route guard/401 scaffold tersedia, tidak ada version check, tidak ada perubahan di luar Flutter, progress diperbarui, laporan dan approval berikutnya diminta.
 
 Detail lengkap ada di `docs/development-roadmap.md` bagian 4.
 
@@ -197,9 +205,10 @@ Detail lengkap ada di `docs/development-roadmap.md` bagian 4.
 
 1. Pemilik proyek menyetujui dokumen Sprint 0.
 2. Pemilik proyek memberikan approval terpisah untuk Sprint 1.
-3. Setelah approval Sprint 1: implementasi foundation, test, laporan, checkpoint.
+3. Setelah approval Sprint 1: implementasi F1–F8, test, laporan, checkpoint.
 4. Jangan memulai Sprint 2 sebelum Sprint 1 disetujui selesai.
 5. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
+6. Jangan mengimplementasikan version check sebelum D8 diputuskan.
 
 ---
 
@@ -208,3 +217,4 @@ Detail lengkap ada di `docs/development-roadmap.md` bagian 4.
 | Tanggal | Perubahan |
 |---|---|
 | 9 Desember 2026 | Sprint 0: audit Flutter, dokumentasi, mockup, Laravel, REST API, GraphQL, FastAPI; membuat 5 dokumen; mencatat keputusan D1–D5 dan item terbuka D6–D9 |
+| 10 Desember 2026 | Revisi Sprint 0: rename file instruksi menjadi `AGENTS.md`; koreksi rekap endpoint 18; penegasan D8; Sprint 1 dipecah menjadi F1–F8 wajib, scaffold opsional, dan pekerjaan ditunda |

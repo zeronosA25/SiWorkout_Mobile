@@ -1,9 +1,13 @@
 # Arsitektur SiWorkout Mobile
 
-**Status:** Sprint 0 — Project Audit and Planning  
-**Tanggal audit:** 9 Desember 2026  
-**Sumber kebutuhan:** BRD Mobile (`M-01`–`M-35`), PRD Web v1.2 bagian 7.17, mockup SiWorkout, dan `AGENTS.md`  
-**Keputusan yang sudah disetujui:** D1–D5  
+**Status:** Sprint 0 — Project Audit and Planning (revisi 10 Desember 2026)
+
+**Tanggal audit:** 9 Desember 2026
+
+**Sumber kebutuhan:** BRD Mobile (`M-01`–`M-35`), PRD Web v1.2 bagian 7.17, mockup SiWorkout, dan `AGENTS.md`
+
+**Keputusan yang sudah disetujui:** D1–D5
+
 **Keputusan yang masih terbuka:** D6–D9
 
 ---
@@ -329,7 +333,7 @@ Konfigurasi tidak boleh ditanam sebagai konstanta yang tersebar. Semua akses bas
 | D5 | Base URL configurable; default `/api`, siap `/api/v1` | Disetujui |
 | D6 | GraphQL: konsumen, scope, auth, library | Ditunda |
 | D7 | FastAPI: use case dan arah integrasi | Ditunda |
-| D8 | Mekanisme cek versi minimum aplikasi | Ditunda |
+| D8 | Mekanisme cek versi minimum aplikasi | Ditunda — belum diputuskan; tidak diimplementasikan pada Sprint 1; harus diputuskan sebelum fitur version check dibuat; tidak ada endpoint/konfigurasi final yang ditetapkan |
 | D9 | Representasi konten HTML (`guide`, `common_mistakes`) | Ditunda |
 
 ---
@@ -343,5 +347,5 @@ Konfigurasi tidak boleh ditanam sebagai konstanta yang tersebar. Semua akses bas
 | Checklist backend level hari | Tidak sesuai BRD/mockup | Perluas model ke `detail_jadwal` pada Sprint 6 |
 | HTML mentah dari API | Flutter perlu renderer atau transformasi | Putuskan D9 sebelum Sprint 4 |
 | GraphQL/FastAPI tanpa use case | Pekerjaan berisiko mengarang fitur | Gate approval Sprint 7/8 |
-| Tidak ada Git di Flutter | Perubahan sulit dilacak | Inisialisasi Git pada Sprint 1 setelah approval |
+| Git belum di-commit setelah audit/revisi | Perubahan sulit dilacak | Repo Git sudah ada (`main`); commit Sprint 0 menunggu review |
 | Laravel dimiliki `root` | Sulit diubah dari user biasa | Backend hanya disentuh pada sprint backend dengan izin |

@@ -1,7 +1,9 @@
 # Development Roadmap SiWorkout Mobile
 
-**Status:** Sprint 0 selesai (audit + dokumentasi)  
-**Tanggal:** 9 Desember 2026  
+**Status:** Sprint 0 selesai (audit + dokumentasi); revisi 10 Desember 2026
+
+**Tanggal audit:** 9 Desember 2026
+
 **Mode:** Approval Mode — setiap sprint berhenti untuk persetujuan pemilik proyek
 
 ---
@@ -24,7 +26,7 @@
 | Sprint | Fokus | Deliverable utama | Gate |
 |---|---|---|---|
 | 0 | Project Audit and Planning | 5 dokumen di `docs/`, laporan audit, rekomendasi Sprint 1 | Selesai setelah dokumen disetujui |
-| 1 | Flutter Foundation | Struktur fitur, GetX, Dio, secure storage, envelope adapter, routing, test dasar | Approval terpisah |
+| 1 | Flutter Foundation | Fondasi wajib F1–F8, GetX, Dio, secure storage, envelope adapter, routing, test dasar; scaffold opsional terukur | Approval terpisah |
 | 2 | Design System and UI Components | Warna, tipografi, spacing, komponen reusable, app shell visual | Approval |
 | 3 | Home and Muscle Features | Home, Peta Tubuh, daftar otot, daftar gerakan + filter Gym/Home | Approval |
 | 4 | Workout Features | Detail gerakan, video YouTube, langkah, kesalahan umum, navigasi sebelumnya/berikutnya | Approval |
@@ -66,70 +68,98 @@ Membangun fondasi Flutter yang bersih, testable, dan siap dihubungkan ke Laravel
 
 ### 4.2 Scope
 
-**Termasuk:**
-- Struktur feature-first dan layer terpisah.
-- GetX untuk state management, DI, dan routing.
-- Dio client + interceptor token + error mapper.
+Sprint 1 dibagi menjadi tiga kategori agar scope terukur dan tidak melebar.
+
+**A. Fondasi wajib — harus selesai agar Sprint 1 dinyatakan selesai:**
+- Struktur layer `core`, `data`, `features`, `shared`.
+- GetX untuk bootstrap, DI, dan routing.
+- Dio client + auth interceptor + safe logging.
 - Envelope adapter untuk format lama dan target.
+- Error mapper.
 - Secure token storage.
 - Konfigurasi base URL via `--dart-define`.
-- Skeleton repository/provider/model.
-- Skeleton cache/outbox.
 - App shell dan halaman placeholder.
-- Unit test untuk komponen foundation.
+- Unit test foundation.
 - Update `docs/progress.md`.
 
-**Tidak termasuk:**
+**B. Scaffold opsional — boleh ditunda tanpa menggagalkan Sprint 1:**
+- DTO model awal.
+- Repository/provider interface.
+- Binding/controller placeholder per fitur.
+- Helper SQLite/outbox.
+- Connectivity listener/cache policy interface.
+
+**C. Ditunda — tidak boleh dikerjakan pada Sprint 1:**
 - Design system dan komponen UI final (Sprint 2).
-- Layar Home, Peta Tubuh, Workout, Jadwal, FAQ, Profil.
-- Implementasi offline sync penuh.
-- Perubahan Laravel, GraphQL, FastAPI.
-- Install package tanpa approval Sprint 1.
+- Layar Home, Peta Tubuh, Workout, Jadwal, FAQ, Profil (Sprint 3–5).
+- Integrasi API nyata dan autentikasi (Sprint 6).
+- Offline sync penuh (Sprint 5–6).
+- Version check/minimum app version (D8, mekanisme belum diputuskan).
+- GraphQL client/schema (D6, Sprint 7).
+- FastAPI (D7, Sprint 8).
+- Perubahan Laravel, database, atau `.env`.
+
+**Teknologi wajib tidak dikurangi.** GetX, Dio, `flutter_secure_storage`, GraphQL client, Laravel, REST API, GraphQL, dan FastAPI tetap menjadi bagian proyek. Sprint 1 hanya menempatkan fondasi Flutter; GraphQL dan FastAPI tetap berada di Sprint 7 dan 8 sesuai gate keputusan.
 
 ### 4.3 Tasks dan subtasks
 
-1. **Project hygiene**
-   - Putuskan inisialisasi Git untuk folder Flutter.
-   - Rapikan metadata aplikasi (`name`, deskripsi).
-   - Pastikan tidak ada file sampingan yang masuk version control.
-2. **Core**
-   - `core/config`: base URL, environment, konstanta.
-   - `core/network`: Dio, auth interceptor, logging aman, envelope adapter, error mapper.
-   - `core/storage`: secure storage, preferences, database helper.
-   - `core/routing`: route table, auth guard, redirect 401.
-   - `core/errors`: exception dan failure terstandar.
-3. **Data layer**
-   - Model DTO awal untuk otot, gerakan, jadwal, FAQ, profil.
-   - Provider remote dan local.
-   - Repository interface + implementasi awal.
-   - Outbox dan cache scaffold.
-4. **Feature skeleton**
-   - Folder `features/auth`, `home`, `muscles`, `workouts`, `schedules`, `faq`, `profile`.
-   - Binding/controller kosong tanpa business logic final.
-5. **App shell**
-   - `main.dart`, `app.dart`, splash/login placeholder.
-   - Tidak membuat desain final.
-6. **Testing**
-   - Unit test envelope adapter, error mapper, token storage.
-   - Smoke test app shell.
-   - Ganti test counter bawaan.
+**Arti estimasi:** S = perubahan kecil (≤2 file inti + 1 test), M = perubahan sedang (3–6 file + 1–2 test). Estimasi bukan janji waktu.
+
+| ID | Subtask | Kategori | Output | Acceptance criteria | Estimasi |
+|---|---|---|---|---|---|
+| F1 | Struktur proyek dan hygiene | Wajib | Folder layer, metadata, `.gitignore` | Struktur sesuai architecture; tidak ada file sampingan; analyzer baseline dicatat | S |
+| F2 | Config dan base URL | Wajib | `core/config` | Base URL hanya dari `--dart-define`/satu sumber; default `/api`; tidak ada URL hardcode tersebar | S |
+| F3 | Dio client dan interceptor | Wajib | `core/network` | Timeout eksplisit; token interceptor; logging tidak mencetak token/password | M |
+| F4 | Envelope adapter dan error mapper | Wajib | `core/network`, `core/errors` | Test untuk `{success,data}` dan `{data,meta,message}`; mapping 401/422/429/5xx | M |
+| F5 | Secure token storage | Wajib | `core/storage` | Read/write/delete token; test dengan mock; tidak memakai preferences biasa | S |
+| F6 | GetX bootstrap, routing, auth guard | Wajib | `app.dart`, `core/routing` | App boots; route guard dan redirect 401 tersedia sebagai scaffold; outbox tidak dihapus saat 401 | M |
+| F7 | App shell dan placeholder | Wajib | Halaman placeholder | App shell tampil; tidak ada layar fitur final/desain final | S |
+| F8 | Test foundation dan dokumentasi | Wajib | Test + `docs/progress.md` | `flutter analyze` bersih; `flutter test` lulus; progress diperbarui | S |
+| O1 | DTO model awal | Opsional | `data/models` | Model null-safe; `fromJson`/`toJson` untuk sampel kontrak | M |
+| O2 | Repository/provider interface | Opsional | `data/providers`, `data/repositories` | Interface compile; tidak ada pemanggilan Dio dari controller | M |
+| O3 | Binding/controller placeholder | Opsional | `features/*/bindings`, `features/*/controllers` | DI berjalan; tidak ada business logic final | S |
+| O4 | Helper SQLite/outbox | Opsional | `core/storage/database_helper.dart` | Schema helper dan test dasar; belum sync penuh | M |
+| O5 | Connectivity/cache policy | Opsional | `core/network`/`core/storage` | Listener koneksi dan interface cache policy tersedia | S |
 
 ### 4.4 Files yang diperkirakan dibuat/diubah
-- `pubspec.yaml`
+
+**Wajib:**
+- `pubspec.yaml` (hanya dependency inti yang disetujui)
 - `lib/main.dart`
 - `lib/app.dart`
-- `lib/core/**`
-- `lib/data/**`
-- `lib/features/**`
-- `lib/shared/**`
-- `test/**`
+- `lib/core/config/**`
+- `lib/core/network/**`
+- `lib/core/errors/**`
+- `lib/core/storage/secure_storage.dart`
+- `lib/core/routing/**`
+- `test/core/**`
 - `docs/progress.md`
 
+**Opsional (hanya jika F1–F8 selesai):**
+- `lib/data/models/**`
+- `lib/data/providers/**`
+- `lib/data/repositories/**`
+- `lib/features/**/bindings/**`
+- `lib/features/**/controllers/**`
+- `lib/core/storage/database_helper.dart`
+- `lib/core/network/connectivity/**`
+
+**Tidak dibuat pada Sprint 1:** layar fitur, komponen design system final, schema GraphQL, service FastAPI.
+
 ### 4.5 Dependencies
-- D1: Flutter 3.24.3 dipertahankan.
-- D5: base URL configurable, default `/api`.
+
+- D1: Flutter 3.24.3 dipertahankan; paket memakai versi hasil audit.
 - D2: adapter Flutter untuk envelope.
-- Verifikasi package dengan `flutter pub get` pada Sprint 1 setelah approval.
+- D5: base URL configurable, default `/api`.
+- Approval daftar package inti sebelum `flutter pub get`.
+- Verifikasi repo Git (sudah ada pada branch `main`); commit Sprint 0 menunggu review.
+- D8 **tidak diperlukan** pada Sprint 1 karena version check tidak termasuk scope.
+- Backend tidak diperlukan untuk fondasi; test memakai fake/mock.
+
+**Kandidat package inti Sprint 1:** `get`, `dio`, `flutter_secure_storage`.
+**Kandidat scaffold opsional:** `shared_preferences`, `sqflite`, `path_provider`, `connectivity_plus`.
+**Ditunda ke sprint fitur:** `cached_network_image`, `youtube_player_flutter`, `flutter_html`.
+**Ditunda sampai D6:** `graphql_flutter`.
 
 ### 4.6 Technical approach
 - Feature-first, bukan layer-first global.
@@ -138,20 +168,29 @@ Membangun fondasi Flutter yang bersih, testable, dan siap dihubungkan ke Laravel
 - Token hanya di secure storage.
 - Error dipetakan ke tipe yang bisa ditampilkan UI.
 - Tidak ada business logic di widget.
+- Tidak ada version check pada Sprint 1.
 
 ### 4.7 Testing plan
-- `flutter analyze`
-- `flutter test`
-- Smoke test app shell di emulator/device.
-- Tidak membutuhkan backend nyata.
+- `flutter analyze`.
+- `flutter test`.
+- Test unit: envelope adapter, error mapper, secure token storage.
+- Smoke test app shell.
+- Test route guard/401 scaffold tanpa backend nyata.
+- Tidak membutuhkan Laravel, database, atau GraphQL/FastAPI.
 
 ### 4.8 Estimated scope
-**S–M, 1 sprint, ±20–30 file.** Tidak ada layar fitur final.
+**M, 1 sprint.**
+- Wajib: ±18–22 file.
+- Opsional: ±4–8 file tambahan, tidak menghambat Definition of Done.
+- Total maksimum: ±22–30 file.
+- Tidak ada layar fitur final.
 
 ### 4.9 Definition of Done Sprint 1
-- Struktur folder dan layer terbentuk.
+- F1–F8 selesai dan acceptance criteria terpenuhi.
 - App shell berjalan tanpa error analyzer.
-- Dio client, token storage, dan envelope adapter teruji.
+- Dio client, token storage, envelope adapter, dan error mapper teruji.
+- Route guard/401 scaffold tersedia; outbox tidak dihapus saat 401.
+- Tidak ada version check (D8).
 - Tidak ada perubahan Laravel, database, `.env`, GraphQL, atau FastAPI.
 - `docs/progress.md` diperbarui.
 - Laporan sprint disampaikan dan approval berikutnya diminta.
@@ -216,8 +255,8 @@ Membangun fondasi Flutter yang bersih, testable, dan siap dihubungkan ke Laravel
 
 ## 6. Audit Kompatibilitas Package (D1)
 
-**Lingkungan audit:** Flutter 3.24.3, Dart 3.5.3.  
-**Metode:** memeriksa metadata `environment.sdk` dan `environment.flutter` pada pub.dev per 9 Desember 2026.  
+**Lingkungan audit:** Flutter 3.24.3, Dart 3.5.3.
+**Metode:** memeriksa metadata `environment.sdk` dan `environment.flutter` pada pub.dev per 9 Desember 2026.
 **Catatan:** resolusi dependency transitif tetap harus diverifikasi dengan `flutter pub get` pada Sprint 1 setelah approval. Tidak ada package yang diinstal pada Sprint 0.
 
 | Package | Versi kandidat kompatibel | Constraint Dart | Constraint Flutter | Catatan |
@@ -260,6 +299,7 @@ flowchart LR
 - Sprint 6 memerlukan izin eksplisit untuk mengubah Laravel dan database.
 - Sprint 7 tidak boleh dimulai sebelum D6.
 - Sprint 8 tidak boleh dimulai sebelum D7.
+- Fitur version check/minimum app version tidak boleh diimplementasikan sebelum D8; mekanismenya belum diputuskan dan tidak ada endpoint/konfigurasi final.
 - Sprint 9 tidak boleh dimulai sebelum seluruh scope MVP disetujui.
 
 ---
@@ -274,7 +314,7 @@ flowchart LR
 | Konten HTML tidak konsisten | Sedang | D9 sebelum Sprint 4 |
 | Mockup menambah fitur tanpa BRD | Sedang | D4; review desain setiap sprint |
 | GraphQL/FastAPI tanpa use case | Tinggi | Gate approval Sprint 7/8 |
-| Tidak ada Git di Flutter | Sedang | Inisialisasi pada Sprint 1 |
+| Git belum di-commit setelah audit/revisi | Sedang | Repo sudah ada (`main`); commit Sprint 0 menunggu review |
 | Repo Laravel milik `root` | Sedang | Backend hanya disentuh dengan izin dan hati-hati |
 | Offline sync bug | Tinggi | Test queue, retry, konflik LWW |
 | APK melebihi 40 MB | Sedang | Optimasi aset pada Sprint 9 |
