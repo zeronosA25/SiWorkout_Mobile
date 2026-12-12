@@ -49,6 +49,34 @@ void main() {
 
   test('daftar route terproteksi memuat app shell', () {
     expect(protectedRoutes, contains(AppRoutes.shell));
+    expect(protectedRoutes, contains(AppRoutes.movementList));
     expect(protectedRoutes, isNot(contains(AppRoutes.login)));
+  });
+
+  test('daftar gerakan dengan pola slug juga terproteksi', () {
+    expect(
+      resolveAuthRedirect(
+        route: '/latihan/gerakan/dada',
+        isAuthenticated: false,
+      ),
+      AppRoutes.login,
+    );
+    expect(
+      resolveAuthRedirect(
+        route: '/latihan/gerakan/dada',
+        isAuthenticated: true,
+      ),
+      isNull,
+    );
+  });
+
+  test('route dengan kedalaman berbeda tidak dianggap terproteksi', () {
+    expect(
+      resolveAuthRedirect(
+        route: '/latihan/gerakan',
+        isAuthenticated: false,
+      ),
+      isNull,
+    );
   });
 }

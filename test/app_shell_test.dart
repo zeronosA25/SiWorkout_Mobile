@@ -4,8 +4,10 @@ import 'package:get/get.dart';
 import 'package:siworkout_mobile/app.dart';
 import 'package:siworkout_mobile/core/session/session_manager.dart';
 import 'package:siworkout_mobile/core/storage/token_storage.dart';
+import 'package:siworkout_mobile/features/home/controllers/home_controller.dart';
 import 'package:siworkout_mobile/shared/widgets/app_bottom_navigation_bar.dart';
 
+import 'support/catalog_test_data.dart';
 import 'support/fake_secure_key_value_store.dart';
 
 Future<SessionManager> _createSession({required bool authenticated}) async {
@@ -26,12 +28,14 @@ Finder _navLabel(String label) {
   );
 }
 
-Future<void> _pumpAuthenticatedApp(
+Future<CatalogTestHarness> _pumpAuthenticatedApp(
   WidgetTester tester,
   SessionManager session,
 ) async {
+  final harness = CatalogTestHarness()..register();
   await tester.pumpWidget(SiWorkoutApp(session: session));
   await tester.pumpAndSettle();
+  return harness;
 }
 
 void _setPortraitSize(WidgetTester tester, Size size) {
@@ -55,7 +59,8 @@ void main() {
 
     await _pumpAuthenticatedApp(tester, session);
 
-    expect(find.text('Beranda segera hadir'), findsOneWidget);
+    expect(find.text('Halo!'), findsOneWidget);
+    expect(find.text('Akses Cepat'), findsOneWidget);
     expect(_navLabel('Beranda'), findsOneWidget);
     expect(_navLabel('Latihan'), findsOneWidget);
     expect(_navLabel('Jadwal'), findsOneWidget);
@@ -76,11 +81,8 @@ void main() {
     await tester.tap(_navLabel('Latihan'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Peta tubuh dan daftar gerakan akan hadir pada Sprint 3.'),
-      findsOneWidget,
-    );
-    expect(find.text('Beranda segera hadir'), findsNothing);
+    expect(find.text('Peta Tubuh'), findsOneWidget);
+    expect(find.text('Halo!'), findsNothing);
 
     await tester.tap(_navLabel('Jadwal'));
     await tester.pumpAndSettle();
@@ -98,7 +100,8 @@ void main() {
     await tester.tap(_navLabel('Beranda'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Beranda segera hadir'), findsOneWidget);
+    expect(find.text('Halo!'), findsOneWidget);
+    expect(Get.find<HomeController>().stats.value?.totalMovements, 7);
   });
 
   testWidgets('pengguna tanpa token diarahkan ke halaman masuk', (
@@ -113,7 +116,7 @@ void main() {
       find.text('Halaman masuk akan diimplementasikan pada Sprint 6.'),
       findsOneWidget,
     );
-    expect(find.text('Beranda segera hadir'), findsNothing);
+    expect(find.text('Halo!'), findsNothing);
     expect(find.byType(AppBottomNavigationBar), findsNothing);
   });
 

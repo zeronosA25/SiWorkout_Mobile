@@ -1,10 +1,10 @@
 # Progress SiWorkout Mobile
 
-**Terakhir diperbarui:** 12 Desember 2026
+**Terakhir diperbarui:** 13 Desember 2026
 
-**Sprint aktif:** Sprint 2 — Design System and UI Components (menunggu review)
+**Sprint aktif:** Sprint 3 — Home and Muscle Features (menunggu review)
 
-**Status:** Sprint 1 selesai secara scope Flutter; build APK masih tercatat sebagai known issue `jlink`. **Sprint 2 S2-1–S2-7 selesai**: design token, komponen reusable, app shell empat tab, 92 test lulus, analyzer bersih, dan build web berhasil. **Sprint 3 belum dimulai.**
+**Status:** Sprint 1 dan Sprint 2 selesai. **Sprint 3 S3-1–S3-7 selesai**: layer data katalog, Beranda dengan statistik, Peta Tubuh, Daftar Gerakan dengan filter Gym/Home, integrasi shell/routing, 158 test lulus, analyzer bersih, dan build web berhasil. **Sprint 4 belum dimulai.**
 
 ---
 
@@ -14,8 +14,9 @@
 |---|---|---|
 | Sprint 0 — Project Audit and Planning | **Selesai; disetujui** | Audit read-only + 5 dokumen + revisi konsistensi |
 | Sprint 1 — Flutter Foundation | **Selesai; dilanjutkan ke Sprint 2** | 63 test lulus, analyzer bersih, Gradle wrapper 8.5, ownership cache benar; build APK gagal di `jlink` JDK 21 (known issue) |
-| Sprint 2 — Design System and UI Components | **S2-1–S2-7 selesai; menunggu review** | 92 test lulus, analyzer bersih, build web berhasil; belum ada layar fitur/API |
-| Sprint 3–9 | Belum dimulai | Mengikuti roadmap |
+| Sprint 2 — Design System and UI Components | **S2-1–S2-7 selesai; disetujui dan di-commit** | 92 test lulus, analyzer bersih, build web berhasil; commit `babe0bd sprint 2 berhasil` |
+| Sprint 3 — Home and Muscle Features | **S3-1–S3-7 selesai; menunggu review** | 158 test lulus, analyzer bersih, build web berhasil; data katalog nyata dari REST Laravel |
+| Sprint 4–9 | Belum dimulai | Mengikuti roadmap |
 
 ---
 
@@ -173,7 +174,8 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 | API `/api/v1` + Sanctum | Belum ada | Sprint 6, auth mobile |
 | Checklist level detail | Belum ada di backend | Sprint 5/6 |
 | Subscribe + `langganan_jadwal` | Belum ada | Sprint 5/6 |
-| Settings publik | Belum ada | Home/statistik, Sprint 3/6 |
+| Settings publik | Belum ada | Sprint 6 |
+| `image` gerakan absolut di `/api/muscles/{slug}` | Masih relatif/null | Sprint 6; sementara placeholder |
 | D6 GraphQL | Ditunda | Sprint 7 |
 | D7 FastAPI | Ditunda | Sprint 8 |
 | D8 versi minimum | Ditunda; mekanisme belum diputuskan | Tidak diimplementasikan pada Sprint 1; perlu keputusan sebelum fitur version check |
@@ -420,17 +422,154 @@ Layout portrait diuji pada **320×568** dan **360×800** untuk seluruh tab tanpa
 
 ---
 
-## 10. Langkah Berikutnya
+## 10. Hasil Sprint 3 — Home and Muscle Features
 
-1. Pemilik proyek me-review hasil Sprint 2 dan komponen design system.
-2. Jangan memulai Sprint 3 sebelum Sprint 2 disetujui selesai.
-3. Pemilik proyek memutuskan pendekatan toolchain Android untuk kegagalan `jlink` JDK 21; perubahan tersebut membutuhkan approval terpisah.
-4. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
-5. Jangan mengimplementasikan version check sebelum D8 diputuskan.
+**Status:** S3-1–S3-7 selesai; menunggu review. Fitur memakai REST API Laravel yang sudah ada; belum ada autentikasi nyata, GraphQL, atau FastAPI.
+
+### 10.1 Status subtugas
+
+| ID | Subtask | Status | Keterangan |
+|---|---|---|---|
+| S3-1 | Layer data katalog | **Selesai** | DTO, remote provider, repository cache/in-flight |
+| S3-2 | Beranda dan statistik | **Selesai** | Sapaan `Halo!`, 3 kartu statistik, CTA, akses cepat |
+| S3-3 | Peta Tubuh | **Selesai** | Siluet `CustomPainter` depan/belakang + otot dari API |
+| S3-4 | Daftar Gerakan | **Selesai** | Filter Gym/Home, kartu gerakan, state kosong/error |
+| S3-5 | Integrasi shell dan routing | **Selesai** | Tab Beranda/Latihan nyata; route `/latihan/gerakan/:slug` |
+| S3-6 | Test dan regresi | **Selesai** | 66 test baru; total 158 test lulus |
+| S3-7 | Verifikasi dan dokumentasi | **Selesai** | Format, analyze, test, build web, dokumen ini |
+
+### 10.2 Endpoint yang dipakai
+
+| Endpoint | Kegunaan |
+|---|---|
+| `GET /api/muscles` | Daftar otot Peta Tubuh dan jumlah otot |
+| `GET /api/muscles/{slug}` | Detail otot + `workouts` (sudah difilter `is_published`) |
+| `GET /api/schedules` | Jumlah template jadwal untuk statistik |
+
+Statistik Beranda dihitung di Flutter: `1 /muscles + N /muscles/{slug} + 1 /schedules`, dengan N = jumlah otot aktual (bukan asumsi enam). Tidak ada endpoint statistik khusus dan tidak ada filter `is_published` tambahan di klien.
+
+### 10.3 File dibuat
+
+| File | Isi |
+|---|---|
+| `lib/core/utils/json_reader.dart` | Pembacaan JSON ketat untuk DTO |
+| `lib/data/models/movement_type.dart` | Enum `gym`/`home`/`unknown` |
+| `lib/data/models/muscle.dart` | DTO otot |
+| `lib/data/models/movement_summary.dart` | DTO gerakan + `imageUrl` absolut saja |
+| `lib/data/models/muscle_detail.dart` | DTO detail otot + `workouts` |
+| `lib/data/models/schedule_summary.dart` | DTO template jadwal |
+| `lib/data/models/catalog_stats.dart` | Statistik katalog |
+| `lib/data/providers/json_decoding.dart` | Pembungkus parsing menjadi `invalidResponse` |
+| `lib/data/providers/muscle_remote_provider.dart` | Remote otot |
+| `lib/data/providers/schedule_remote_provider.dart` | Remote jadwal |
+| `lib/data/repositories/muscle_repository.dart` | Cache memori + dedupe request detail/daftar |
+| `lib/data/repositories/catalog_repository.dart` | Perhitungan statistik N+2 dengan cache |
+| `lib/features/home/controllers/home_controller.dart` | State Beranda |
+| `lib/features/home/bindings/home_binding.dart` | Binding Beranda |
+| `lib/features/home/presentation/screens/home_screen.dart` | Layar Beranda |
+| `lib/features/home/presentation/widgets/home_stat_card.dart` | Kartu statistik |
+| `lib/features/home/presentation/widgets/home_hero_card.dart` | Kartu CTA latihan |
+| `lib/features/muscles/controllers/muscle_map_controller.dart` | State Peta Tubuh |
+| `lib/features/muscles/controllers/movement_list_controller.dart` | State Daftar Gerakan + filter |
+| `lib/features/muscles/bindings/muscle_map_binding.dart` | Binding Peta Tubuh |
+| `lib/features/muscles/bindings/movement_list_binding.dart` | Binding daftar gerakan dari parameter `slug` |
+| `lib/features/muscles/presentation/screens/muscle_map_screen.dart` | Layar Peta Tubuh |
+| `lib/features/muscles/presentation/screens/movement_list_screen.dart` | Layar Daftar Gerakan |
+| `lib/features/muscles/presentation/widgets/body_map_figure.dart` | Siluet `CustomPainter` + pemetaan slug |
+| `lib/features/muscles/presentation/widgets/movement_card.dart` | Kartu gerakan tanpa aksi palsu |
+| `lib/features/muscles/presentation/widgets/movement_type_filter.dart` | Filter Gym/Home |
+| `lib/shared/widgets/app_network_image.dart` | Gambar dengan placeholder aman |
+| `test/support/fake_http_client_adapter.dart` | Adapter HTTP palsu |
+| `test/support/fake_muscle_remote_provider.dart` | Fake provider otot |
+| `test/support/fake_schedule_remote_provider.dart` | Fake provider jadwal |
+| `test/support/catalog_test_data.dart` | Fixture 4 otot / 7 gerakan / 2 jadwal |
+| `test/data/models/muscle_test.dart` | Test DTO otot |
+| `test/data/models/movement_summary_test.dart` | Test DTO gerakan + aturan URL gambar |
+| `test/data/models/schedule_summary_test.dart` | Test DTO jadwal |
+| `test/data/providers/muscle_remote_provider_test.dart` | Test path, envelope, parsing rusak, 404 |
+| `test/data/providers/schedule_remote_provider_test.dart` | Test path dan parsing jadwal |
+| `test/data/repositories/muscle_repository_test.dart` | Test cache, dedupe, refresh, kegagalan |
+| `test/data/repositories/catalog_repository_test.dart` | Test statistik N+2, cache, error |
+| `test/features/home/home_controller_test.dart` | Test state Beranda |
+| `test/features/home/home_screen_test.dart` | Test sapaan, statistik, akses cepat, error |
+| `test/features/muscles/muscle_map_controller_test.dart` | Test pemilihan otot |
+| `test/features/muscles/muscle_map_screen_test.dart` | Test siluet dan chip otot |
+| `test/features/muscles/movement_list_controller_test.dart` | Test filter dan state gerakan |
+| `test/features/muscles/movement_list_screen_test.dart` | Test daftar, filter, empty, error, kartu tanpa aksi |
+| `test/features/sprint3_portrait_test.dart` | Test portrait 320×568 dan 360×800 |
+| `test/shared/widgets/app_network_image_test.dart` | Test placeholder dan `Image.network` |
+
+### 10.4 File diubah
+
+| File | Perubahan |
+|---|---|
+| `lib/main.dart` | Registrasi `MuscleRepository` dan `CatalogRepository` |
+| `lib/core/routing/app_routes.dart` | Route `movementList` |
+| `lib/core/routing/app_pages.dart` | `GetPage` daftar gerakan + `AuthMiddleware` |
+| `lib/core/routing/auth_middleware.dart` | Pencocokan pola `:slug` untuk route terproteksi |
+| `lib/features/shell/bindings/shell_binding.dart` | Komposisi `HomeBinding` dan `MuscleMapBinding` |
+| `lib/features/shell/presentation/screens/app_shell_screen.dart` | Tab Beranda/Latihan memakai layar nyata; Jadwal/Profil tetap placeholder |
+| `test/app_shell_test.dart` | Regresi shell memakai data katalog nyata; tetap 5 skenario |
+| `test/core/routing/auth_guard_test.dart` | 2 test baru untuk pola route `:slug` |
+| `docs/progress.md` | Bagian Sprint 3 ini |
+
+**Tidak ada file dihapus.** Test Sprint 1/2 tetap ada dan lulus. `pubspec.yaml` tidak diubah (hash tetap `a05a6651…`).
+
+### 10.5 Perilaku kunci
+
+- Sapaan Beranda persis `Halo!`; belum memakai nama pengguna karena auth/profil Sprint 6.
+- Jumlah otot dinamis mengikuti respons API; slug tak dikenal tetap tampil dan dapat dipilih, hanya tidak di-highlight pada siluet.
+- `BodyMapFigure` memakai `CustomPainter`; tidak ada aset atau dependency baru.
+- `Image.network` hanya untuk URL absolut http/https; path relatif/null menampilkan placeholder ikon tanpa normalisasi URL di klien.
+- Kartu gerakan tidak membuka detail dan tidak menampilkan chevron; tidak ada interaksi palsu.
+- Filter default `Gym`; tipe di luar `gym`/`home` dipetakan ke `unknown` dan tidak muncul di kedua filter.
+- Tab memakai `IndexedStack`; state tab dan `AuthMiddleware` dipertahankan. Beranda memakai header internal tanpa `AppTopBar`.
+- Route `/latihan/gerakan/:slug` terproteksi, dan daftar gerakan juga dijaga di level shell.
+
+### 10.6 Hasil pengujian
+
+| Perintah | Hasil |
+|---|---|
+| `dart format lib test` | **Bersih** (0 file berubah) |
+| `flutter analyze` | **No issues found** |
+| `flutter test` | **158 test lulus**, 0 gagal |
+| `flutter build web` | **Berhasil** (`build/web`), warning font Cupertino non-fatal |
+
+Cakupan 66 test baru: model (12), provider (6), repository (13), controller (13), widget/layar fitur (14), portrait (6), dan auth guard (2). Total 92 test Sprint 1/2 tetap lulus setelah `test/app_shell_test.dart` diperbarui.
+
+Layout portrait diuji pada **320×568** dan **360×800** untuk Beranda, Peta Tubuh, Daftar Gerakan, dan seluruh tab shell tanpa overflow.
+
+### 10.7 Known issues dan batasan
+
+1. **Thumbnail gerakan memakai placeholder.** `GET /api/muscles/{slug}` mengembalikan `image` relatif (mis. `workouts/pexels-10329147.jpg`) atau null, sehingga tidak bisa dipakai `Image.network`. Aplikasi menampilkan placeholder tanpa menyusun URL di klien; perbaikan kontrak (URL absolut) dicatat untuk Sprint 6.
+2. **Build APK masih gagal** karena `jlink` JDK 21 pada `path_provider_android`; APK bukan gate Sprint 3 dan tidak ada artefak baru.
+3. **Warning font Cupertino** tetap muncul pada build web dan tetap non-fatal; `cupertino_icons` tidak ditambahkan.
+4. **Belum ada autentikasi nyata.** Statistik dan katalog memakai token sesi lokal yang ada; validasi token ke Laravel tetap Sprint 6.
+5. **Belum ada golden/screenshot test.** Visual diverifikasi lewat widget test, build web, dan kesesuaian dengan mockup.
+
+### 10.8 Konfirmasi batas scope
+
+- Hanya S3-1–S3-7; tidak ada pekerjaan Sprint 4/5.
+- Tidak ada dependency baru dan `pubspec.yaml` tidak diubah.
+- Tidak ada perubahan Laravel, database, `.env`, GraphQL, FastAPI, Flutter SDK, Gradle, AGP, Kotlin, atau Java.
+- Tidak ada autentikasi nyata, detail gerakan, FAQ, feedback, atau jadwal nyata.
+- Tidak ada commit Git.
+- Sprint 4 belum dimulai.
 
 ---
 
-## 11. Change Log
+## 11. Langkah Berikutnya
+
+1. Pemilik proyek me-review hasil Sprint 3 (Beranda, Peta Tubuh, Daftar Gerakan) sebelum melanjutkan.
+2. Jangan memulai Sprint 4 sebelum Sprint 3 disetujui selesai; D9 (representasi HTML `guide`/`common_mistakes`) harus diputuskan lebih dulu.
+3. Pemilik proyek memutuskan pendekatan toolchain Android untuk kegagalan `jlink` JDK 21; perubahan tersebut membutuhkan approval terpisah.
+4. Jadwalkan perbaikan kontrak `image` relatif pada `GET /api/muscles/{slug}` sebagai bagian Sprint 6.
+5. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
+6. Jangan mengimplementasikan version check sebelum D8 diputuskan.
+
+---
+
+## 12. Change Log
 
 | Tanggal | Perubahan |
 |---|---|
@@ -439,3 +578,4 @@ Layout portrait diuji pada **320×568** dan **360×800** untuk seluruh tab tanpa
 | 10 Desember 2026 | Sprint 1 F1–F8: fondasi GetX/Dio/secure storage/envelope adapter/error mapper/route guard/app shell; 48 test lulus; analyzer bersih; build web berhasil; build Android terblokir Gradle wrapper dan kepemilikan cache |
 | 12 Desember 2026 | Remediasi Sprint 1: Gradle wrapper 9.7.1 → 8.5; redaksi query parameter `SafeLogInterceptor` + 15 test baru; total 63 test lulus; ownership `android/.gradle` diperbaiki; build APK gagal pada `jlink` JDK 21 (`ModuleTarget is malformed`) dan belum menghasilkan APK |
 | 12 Desember 2026 | Sprint 2: design token dan tema global, 9 komponen reusable, app shell empat tab dengan `IndexedStack` dan GetX, 29 test baru; total 92 test lulus; analyzer bersih; build web berhasil |
+| 13 Desember 2026 | Sprint 3: layer data katalog (DTO/provider/repository cache), Beranda dengan statistik dinamis, Peta Tubuh `CustomPainter`, Daftar Gerakan Gym/Home, integrasi shell/routing; 66 test baru, total 158 test lulus; analyzer bersih; build web berhasil; thumbnail relatif dicatat sebagai known issue |

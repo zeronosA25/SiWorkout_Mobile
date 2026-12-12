@@ -5,7 +5,12 @@ import '../session/session_manager.dart';
 import 'app_routes.dart';
 
 /// Route yang membutuhkan sesi aktif.
-const Set<String> protectedRoutes = <String>{AppRoutes.shell};
+///
+/// Pola dengan segmen `:slug` dicocokkan terhadap route aktual.
+const Set<String> protectedRoutes = <String>{
+  AppRoutes.shell,
+  AppRoutes.movementList,
+};
 
 /// Menentukan redirect route berdasarkan status sesi.
 ///
@@ -20,7 +25,35 @@ String? resolveAuthRedirect({
   if (isAuthenticated) {
     return route == AppRoutes.login ? AppRoutes.shell : null;
   }
-  return protectedRoutes.contains(route) ? AppRoutes.login : null;
+  return isProtectedRoute(route) ? AppRoutes.login : null;
+}
+
+/// True jika route aktual cocok dengan salah satu pola terproteksi.
+bool isProtectedRoute(String route) {
+  return protectedRoutes.any((pattern) => _matchesPattern(pattern, route));
+}
+
+bool _matchesPattern(String pattern, String route) {
+  if (pattern == route) {
+    return true;
+  }
+
+  final patternSegments = pattern.split('/');
+  final routeSegments = route.split('/');
+  if (patternSegments.length != routeSegments.length) {
+    return false;
+  }
+
+  for (var index = 0; index < patternSegments.length; index++) {
+    final expected = patternSegments[index];
+    if (expected.startsWith(':') && expected.length > 1) {
+      continue;
+    }
+    if (expected != routeSegments[index]) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /// Guard route berbasis GetX.

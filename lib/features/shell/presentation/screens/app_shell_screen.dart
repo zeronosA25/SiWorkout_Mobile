@@ -8,12 +8,14 @@ import '../../../../shared/widgets/app_bottom_navigation_bar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
+import '../../../home/presentation/screens/home_screen.dart';
+import '../../../muscles/presentation/screens/muscle_map_screen.dart';
 import '../../controllers/shell_controller.dart';
 
 /// App shell dengan empat tab utama.
 ///
-/// Konten tab masih placeholder; layar fitur final dibuat pada sprint
-/// berikutnya.
+/// Beranda dan Latihan sudah memakai data katalog; Jadwal dan Profil masih
+/// placeholder sampai sprint terkait.
 class AppShellScreen extends StatelessWidget {
   const AppShellScreen({super.key});
 
@@ -24,49 +26,42 @@ class AppShellScreen extends StatelessWidget {
     'Profil',
   ];
 
-  static const List<Widget> _tabs = <Widget>[
-    _ShellPlaceholder(
-      icon: Icons.home_outlined,
-      title: 'Beranda segera hadir',
-      message: 'Konten beranda akan hadir pada Sprint 3.',
-    ),
-    _ShellPlaceholder(
-      icon: Icons.fitness_center,
-      title: 'Latihan segera hadir',
-      message: 'Peta tubuh dan daftar gerakan akan hadir pada Sprint 3.',
-    ),
-    _ShellPlaceholder(
-      icon: Icons.calendar_today_outlined,
-      title: 'Jadwal segera hadir',
-      message: 'Daftar jadwal dan checklist akan hadir pada Sprint 5.',
-    ),
-    _ShellPlaceholder(
-      icon: Icons.person_outline,
-      title: 'Profil segera hadir',
-      message: 'Profil pengguna akan hadir pada Sprint 6.',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ShellController>();
 
-    return Obx(
-      () => Scaffold(
-        appBar: AppTopBar(title: _titles[controller.currentIndex]),
+    return Obx(() {
+      final index = controller.currentIndex;
+
+      return Scaffold(
+        appBar: index == 0 ? null : AppTopBar(title: _titles[index]),
         body: SafeArea(
-          top: false,
+          top: index == 0,
           child: IndexedStack(
-            index: controller.currentIndex,
-            children: _tabs,
+            index: index,
+            children: const <Widget>[
+              HomeScreen(),
+              MuscleMapScreen(),
+              _ShellPlaceholder(
+                icon: Icons.calendar_today_outlined,
+                title: 'Jadwal segera hadir',
+                message:
+                    'Daftar jadwal dan checklist akan hadir pada Sprint 5.',
+              ),
+              _ShellPlaceholder(
+                icon: Icons.person_outline,
+                title: 'Profil segera hadir',
+                message: 'Profil pengguna akan hadir pada Sprint 6.',
+              ),
+            ],
           ),
         ),
         bottomNavigationBar: AppBottomNavigationBar(
-          currentIndex: controller.currentIndex,
+          currentIndex: index,
           onTap: controller.selectTab,
         ),
-      ),
-    );
+      );
+    });
   }
 }
 
