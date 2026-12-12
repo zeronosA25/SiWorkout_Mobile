@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../features/auth/presentation/screens/login_placeholder_screen.dart';
+import '../../features/shell/bindings/shell_binding.dart';
 import '../../features/shell/presentation/screens/app_shell_screen.dart';
 import '../session/session_manager.dart';
 import 'app_routes.dart';
@@ -12,6 +13,7 @@ List<GetPage<dynamic>> createAppPages(SessionManager session) {
     GetPage<void>(
       name: AppRoutes.shell,
       page: () => const AppShellScreen(),
+      binding: ShellBinding(),
       middlewares: <GetMiddleware>[AuthMiddleware(session: session)],
     ),
     GetPage<void>(

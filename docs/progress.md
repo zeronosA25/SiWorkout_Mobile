@@ -2,9 +2,9 @@
 
 **Terakhir diperbarui:** 12 Desember 2026
 
-**Sprint aktif:** Sprint 1 — Flutter Foundation (remediasi, menunggu review)
+**Sprint aktif:** Sprint 2 — Design System and UI Components (menunggu review)
 
-**Status:** F1–F8 selesai; remediasi Gradle wrapper dan redaksi URI selesai. Kepemilikan `android/.gradle` sudah diperbaiki pemilik dan terverifikasi. **Build APK masih gagal** pada kompilasi plugin `path_provider_android` karena `jlink` JDK 21 tidak dapat memproses Android platform 34; belum ada APK. **Sprint 2 belum dimulai.**
+**Status:** Sprint 1 selesai secara scope Flutter; build APK masih tercatat sebagai known issue `jlink`. **Sprint 2 S2-1–S2-7 selesai**: design token, komponen reusable, app shell empat tab, 92 test lulus, analyzer bersih, dan build web berhasil. **Sprint 3 belum dimulai.**
 
 ---
 
@@ -13,8 +13,9 @@
 | Sprint | Status | Catatan |
 |---|---|---|
 | Sprint 0 — Project Audit and Planning | **Selesai; disetujui** | Audit read-only + 5 dokumen + revisi konsistensi |
-| Sprint 1 — Flutter Foundation | **F1–F8 + remediasi selesai; menunggu review** | 63 test lulus, analyzer bersih, Gradle wrapper 8.5, ownership cache benar; build APK gagal di `jlink` JDK 21 |
-| Sprint 2–9 | Belum dimulai | Mengikuti roadmap |
+| Sprint 1 — Flutter Foundation | **Selesai; dilanjutkan ke Sprint 2** | 63 test lulus, analyzer bersih, Gradle wrapper 8.5, ownership cache benar; build APK gagal di `jlink` JDK 21 (known issue) |
+| Sprint 2 — Design System and UI Components | **S2-1–S2-7 selesai; menunggu review** | 92 test lulus, analyzer bersih, build web berhasil; belum ada layar fitur/API |
+| Sprint 3–9 | Belum dimulai | Mengikuti roadmap |
 
 ---
 
@@ -266,8 +267,8 @@ Cakupan test: `AppConfig` (5), envelope adapter (6), error mapper (12), API clie
    ModuleTarget is malformed: platformString missing delimiter: android
    ```
 
-   Tidak ada APK yang dihasilkan (`build/app/outputs/flutter-apk/` tidak ada). Perbaikan kemungkinan menyentuh JDK/AGP/SDK sehingga **di luar scope remediasi** dan membutuhkan approval terpisah. Toolchain tidak diubah pada sesi ini.
-2. **Warning font Cupertino pada `flutter build web`.** Muncul sekali pada build web pertama setelah `cupertino_icons` dihapus (`Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons)`). Tidak muncul lagi pada build berikutnya; `pubspec.lock` dan repo tidak lagi mereferensikan package tersebut. Tidak berdampak pada layar Sprint 1.
+   Build APK belum dinyatakan berhasil. Artefak `build/app/outputs/flutter-apk/app-debug.apk` yang ditemukan saat Sprint 2 masih memuat kode pra-Sprint 2 (`_buildPlaceholderTheme`), sehingga bukan bukti build Sprint 2. Perbaikan kemungkinan menyentuh JDK/AGP/SDK sehingga **di luar scope remediasi** dan membutuhkan approval terpisah.
+2. **Warning font Cupertino pada `flutter build web`.** Muncul kembali pada build web Sprint 2 (`Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons)`) meskipun build tetap **berhasil**. `cupertino_icons` tidak ditambahkan karena perubahan dependency di luar scope; warning tidak berdampak pada komponen Sprint 2.
 
 ### 8.6 Konfirmasi batas scope
 
@@ -301,18 +302,135 @@ Detail rencana ada di `docs/development-roadmap.md` bagian 4.
 
 ---
 
-## 9. Langkah Berikutnya
+## 9. Hasil Sprint 2 — Design System and UI Components
 
-1. Pemilik proyek memutuskan pendekatan toolchain Android untuk mengatasi kegagalan `jlink` JDK 21 (misalnya penyesuaian JDK/AGP/SDK). Perubahan tersebut membutuhkan approval terpisah.
-2. Setelah keputusan diberikan, jalankan ulang `flutter build apk --debug` dan laporkan hasilnya.
-3. Pemilik proyek me-review hasil Sprint 1 beserta remediasi.
-4. Jangan memulai Sprint 2 sebelum Sprint 1 disetujui selesai.
-5. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
-6. Jangan mengimplementasikan version check sebelum D8 diputuskan.
+**Status:** S2-1–S2-7 selesai; menunggu review. Belum ada data API, autentikasi nyata, atau layar fitur final.
+
+### 9.1 Status subtugas
+
+| ID | Subtask | Status | Keterangan |
+|---|---|---|---|
+| S2-1 | Design token dan tema | **Selesai** | Warna, spacing, radius, tipografi, dan `ThemeData` global |
+| S2-2 | Komponen aksi dan input | **Selesai** | `AppButton`, `AppTextField`, `AppChip` |
+| S2-3 | Surface dan feedback state | **Selesai** | `AppCard`, `AppEmptyState`, `AppErrorState`, `AppLoadingState` |
+| S2-4 | Navigation components | **Selesai** | `AppTopBar`, `AppBottomNavigationBar` |
+| S2-5 | App shell visual | **Selesai** | Empat tab placeholder, `ShellController`, `ShellBinding`, `IndexedStack` |
+| S2-6 | Test komponen dan shell | **Selesai** | 29 test baru; total 92 test lulus |
+| S2-7 | Verifikasi dan dokumentasi | **Selesai** | Format, analyze, test, build web, dan dokumen ini |
+
+### 9.2 File dibuat
+
+| File | Isi |
+|---|---|
+| `lib/core/theme/app_colors.dart` | Palet warna inti |
+| `lib/core/theme/app_spacing.dart` | Skala spacing dan padding |
+| `lib/core/theme/app_radius.dart` | Radius 12/16/24/pill |
+| `lib/core/theme/app_typography.dart` | Text theme Roboto |
+| `lib/core/theme/app_theme.dart` | `ThemeData` gelap global |
+| `lib/shared/widgets/app_button.dart` | Tombol primary, outline, danger, loading, disabled |
+| `lib/shared/widgets/app_text_field.dart` | Input `TextFormField`, validasi, password toggle |
+| `lib/shared/widgets/app_chip.dart` | Chip pilihan |
+| `lib/shared/widgets/app_card.dart` | Kartu surface dengan border/onTap |
+| `lib/shared/widgets/app_empty_state.dart` | Empty state dengan aksi opsional |
+| `lib/shared/widgets/app_error_state.dart` | Error state dengan retry |
+| `lib/shared/widgets/app_loading_state.dart` | Loading state |
+| `lib/shared/widgets/app_top_bar.dart` | App bar reusable |
+| `lib/shared/widgets/app_bottom_navigation_bar.dart` | Bottom navigation empat tab |
+| `lib/features/shell/controllers/shell_controller.dart` | State indeks tab GetX |
+| `lib/features/shell/bindings/shell_binding.dart` | Registrasi `ShellController` |
+| `test/core/theme/app_theme_test.dart` | Test theme dan token |
+| `test/shared/widgets/app_button_test.dart` | Test seluruh varian/state tombol |
+| `test/shared/widgets/app_text_field_test.dart` | Test validasi dan password toggle |
+| `test/shared/widgets/app_selection_test.dart` | Test chip dan card |
+| `test/shared/widgets/app_states_test.dart` | Test empty/error/loading |
+| `test/shared/widgets/app_navigation_test.dart` | Test top bar dan bottom navigation |
+| `test/features/shell/shell_controller_test.dart` | Test controller tab |
+
+### 9.3 File diubah
+
+| File | Perubahan |
+|---|---|
+| `lib/app.dart` | Memakai `AppTheme.dark`; tema placeholder dihapus |
+| `lib/core/routing/app_pages.dart` | Menambahkan `ShellBinding` pada route shell |
+| `lib/features/shell/presentation/screens/app_shell_screen.dart` | App shell visual empat tab dengan `IndexedStack` |
+| `test/app_shell_test.dart` | Test empat tab, perpindahan tab, auth guard, dan layout portrait |
+| `docs/progress.md` | Bagian Sprint 2 ini |
+
+**File dihapus:** tidak ada. Test Sprint 1 tidak dihapus.
+
+### 9.4 Design token diterapkan
+
+| Token | Nilai |
+|---|---|
+| Background | `#0B1016` |
+| Surface | `#171D25` |
+| Alternative surface | `#1C232C` |
+| Border | `#28303B` |
+| Primary | `#FF6B00` |
+| Text primary | `#F5F7FA` |
+| Text secondary | `#B8BEC8` |
+| Danger | `#F05B5B` |
+| Spacing | 4, 8, 12, 16, 20, 24, 32 |
+| Radius | 12, 16, 24, pill |
+| Tipografi | Roboto bawaan Flutter |
+
+`ColorScheme.dark` didefinisikan eksplisit. Warna, spacing, radius, dan text style dipusatkan pada `lib/core/theme`.
+
+### 9.5 Komponen yang dibuat
+
+- **AppButton:** primary, outline, danger, loading, disabled, ikon, lebar penuh.
+- **AppTextField:** `TextFormField`, label, hint, prefix icon, validasi, error eksternal, password toggle.
+- **AppChip:** selected/unselected, ikon, callback, target sentuh minimal 48 dp.
+- **AppCard:** surface, border, padding, onTap, semantics.
+- **AppEmptyState / AppErrorState / AppLoadingState:** state UI reusable.
+- **AppTopBar:** judul, back, actions, `PreferredSizeWidget`.
+- **AppBottomNavigationBar:** empat tab Material, selected orange, target sentuh minimal 48 dp.
+- **App shell:** empat tab placeholder dengan `IndexedStack`; state tab dipertahankan; auth guard tetap aktif.
+
+### 9.6 Hasil pengujian
+
+| Perintah | Hasil |
+|---|---|
+| `dart format lib test` | **Bersih** (0 file berubah) |
+| `flutter analyze` | **No issues found** |
+| `flutter test` | **92 test lulus**, 0 gagal |
+| `flutter build web` | **Berhasil** (`build/web`), warning font Cupertino non-fatal |
+
+Cakupan 29 test baru: theme (3), button (6), text field (4), chip/card (4), state (3), navigasi (3), shell controller (3), dan app shell (3 test baru dari 2 test lama). Auth guard lama tetap lulus dan skenario tanpa token tetap diarahkan ke halaman masuk.
+
+Layout portrait diuji pada **320×568** dan **360×800** untuk seluruh tab tanpa overflow.
+
+### 9.7 Known issues dan batasan
+
+1. **Build APK masih gagal** karena `jlink` JDK 21 pada `path_provider_android`; detail ada di 8.5. Sprint 2 tidak menjalankan build APK. Artefak `app-debug.apk` yang ada masih memuat kode pra-Sprint 2 dan **bukan** hasil verifikasi Sprint 2.
+2. **Warning font Cupertino pada build web** muncul kembali, tetapi build berhasil. `cupertino_icons` tidak ditambahkan karena perubahan dependency di luar scope.
+3. **Belum ada golden test atau screenshot test.** Visual diverifikasi melalui widget test, build web, dan kesesuaian token dengan mockup.
+4. **Token sesi belum merupakan bukti autentikasi server.** Sprint 2 hanya mempertahankan guard lokal dari Sprint 1; validasi token ke Laravel tetap Sprint 6.
+
+### 9.8 Konfirmasi batas scope
+
+- Tidak ada dependency baru dan `pubspec.yaml` tidak diubah.
+- Tidak ada perubahan Flutter, Gradle, AGP, Kotlin, Java, atau Android SDK.
+- Tidak ada perubahan Laravel, database, Docker, GraphQL, atau FastAPI.
+- Tidak ada API atau autentikasi nyata.
+- Tidak ada layar fitur final Sprint 3–5.
+- Tidak ada perubahan keputusan D6, D7, D8, atau D9.
+- Tidak ada commit Git.
+- Sprint 3 belum dimulai.
 
 ---
 
-## 10. Change Log
+## 10. Langkah Berikutnya
+
+1. Pemilik proyek me-review hasil Sprint 2 dan komponen design system.
+2. Jangan memulai Sprint 3 sebelum Sprint 2 disetujui selesai.
+3. Pemilik proyek memutuskan pendekatan toolchain Android untuk kegagalan `jlink` JDK 21; perubahan tersebut membutuhkan approval terpisah.
+4. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
+5. Jangan mengimplementasikan version check sebelum D8 diputuskan.
+
+---
+
+## 11. Change Log
 
 | Tanggal | Perubahan |
 |---|---|
@@ -320,3 +438,4 @@ Detail rencana ada di `docs/development-roadmap.md` bagian 4.
 | 10 Desember 2026 | Revisi Sprint 0: rename file instruksi menjadi `AGENTS.md`; koreksi rekap endpoint 18; penegasan D8; Sprint 1 dipecah menjadi F1–F8 wajib, scaffold opsional, dan pekerjaan ditunda |
 | 10 Desember 2026 | Sprint 1 F1–F8: fondasi GetX/Dio/secure storage/envelope adapter/error mapper/route guard/app shell; 48 test lulus; analyzer bersih; build web berhasil; build Android terblokir Gradle wrapper dan kepemilikan cache |
 | 12 Desember 2026 | Remediasi Sprint 1: Gradle wrapper 9.7.1 → 8.5; redaksi query parameter `SafeLogInterceptor` + 15 test baru; total 63 test lulus; ownership `android/.gradle` diperbaiki; build APK gagal pada `jlink` JDK 21 (`ModuleTarget is malformed`) dan belum menghasilkan APK |
+| 12 Desember 2026 | Sprint 2: design token dan tema global, 9 komponen reusable, app shell empat tab dengan `IndexedStack` dan GetX, 29 test baru; total 92 test lulus; analyzer bersih; build web berhasil |
