@@ -2,9 +2,9 @@
 
 **Terakhir diperbarui:** 10 Desember 2026
 
-**Sprint aktif:** Sprint 0 — Project Audit and Planning
+**Sprint aktif:** Sprint 1 — Flutter Foundation (menunggu review)
 
-**Status:** Revisi dokumentasi Sprint 0 selesai; menunggu review dan approval pemilik proyek. **Sprint 1 belum dimulai** dan menunggu approval terpisah.
+**Status:** F1–F8 selesai diimplementasikan dan diuji. **Sprint 2 belum dimulai** dan menunggu approval terpisah.
 
 ---
 
@@ -12,8 +12,8 @@
 
 | Sprint | Status | Catatan |
 |---|---|---|
-| Sprint 0 — Project Audit and Planning | **Revisi selesai (menunggu review/approval)** | Audit read-only + 5 dokumen + revisi konsistensi |
-| Sprint 1 — Flutter Foundation | **Belum dimulai** | Rekomendasi sudah disusun; menunggu approval |
+| Sprint 0 — Project Audit and Planning | **Selesai; disetujui** | Audit read-only + 5 dokumen + revisi konsistensi |
+| Sprint 1 — Flutter Foundation | **F1–F8 selesai; menunggu review** | 48 test lulus, analyzer bersih, build web berhasil, build Android terblokir toolchain |
 | Sprint 2–9 | Belum dimulai | Mengikuti roadmap |
 
 ---
@@ -38,8 +38,8 @@
 - [x] Membuat `docs/coding-conventions.md`
 - [x] Membuat `docs/progress.md`
 - [x] Revisi Sprint 0: rename `AGENTS.md`, koreksi endpoint, penegasan D8, dan pemecahan scope Sprint 1
-- [ ] Review dan approval pemilik proyek untuk revisi Sprint 0
-- [ ] Approval terpisah untuk Sprint 1
+- [x] Review dan approval pemilik proyek untuk revisi Sprint 0
+- [x] Approval terpisah untuk Sprint 1 (fokus F1–F8)
 
 ---
 
@@ -132,6 +132,15 @@
 | D8 | Mekanisme cek versi minimum aplikasi | **Ditunda — belum diputuskan** | Tidak diimplementasikan pada Sprint 1; harus diputuskan sebelum fitur version check; tidak ada endpoint/konfigurasi final |
 | D9 | Representasi HTML `guide`/`common_mistakes` | **Ditunda** | Perlu diputuskan sebelum Sprint 4 |
 
+### 5.1 Keputusan implementasi Sprint 1 (disetujui)
+
+| Keputusan | Isi |
+|---|---|
+| Versi secure storage | `flutter_secure_storage` **9.2.4**; 10.3.4 menuntut `compileSdk 36`/`minSdk 23` sehingga butuh upgrade toolchain |
+| Lint | `flutter_lints` tetap `^4.0.0`; upgrade lint ditunda |
+| `cupertino_icons` | Dihapus dari dependency (keputusan A3); menimbulkan warning font pada build web |
+| Toolchain Android | Flutter 3.24.3, AGP 8.1.0, Gradle 9.7.1 dipertahankan; tidak ada upgrade |
+
 ---
 
 ## 6. Audit Kompatibilitas Package (Ringkas)
@@ -140,9 +149,9 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 
 | Package | Versi kandidat | Catatan |
 |---|---|---|
-| `get` | 4.7.3 | Hindari 5.x RC |
-| `dio` | 5.11.1 | Kompatibel |
-| `flutter_secure_storage` | 10.3.4 | 11.x butuh Dart 3.8+ |
+| `get` | 4.7.3 | **Diinstal Sprint 1**; hindari 5.x RC |
+| `dio` | 5.11.1 | **Diinstal Sprint 1**; kompatibel |
+| `flutter_secure_storage` | 9.2.4 | **Diinstal Sprint 1**; 10.3.4 butuh `compileSdk 36` + `minSdk 23` sehingga menuntut upgrade toolchain |
 | `connectivity_plus` | 7.3.2 | Kompatibel |
 | `shared_preferences` | 2.5.3 | 2.5.4+ butuh Dart 3.9+ |
 | `sqflite` | 2.4.1 | 2.4.2+ butuh Dart lebih baru |
@@ -152,7 +161,7 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 | `flutter_html` | 3.0.0 | Hanya jika D9 memilih HTML |
 | `graphql_flutter` | 5.3.0 | Hanya setelah D6 |
 
-**Catatan:** belum ada package yang diinstal. Resolusi final diverifikasi dengan `flutter pub get` pada Sprint 1 setelah approval.
+**Catatan:** `get`, `dio`, dan `flutter_secure_storage` diinstal pada Sprint 1 dan resolusi dependency berhasil tanpa konflik. Package scaffold opsional (O1–O5) belum diinstal.
 
 ---
 
@@ -168,44 +177,101 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 | D7 FastAPI | Ditunda | Sprint 8 |
 | D8 versi minimum | Ditunda; mekanisme belum diputuskan | Tidak diimplementasikan pada Sprint 1; perlu keputusan sebelum fitur version check |
 | D9 HTML | Ditunda | Sprint 4 |
-| Git Flutter | Sudah ada (branch `main`); perubahan belum di-commit | Commit Sprint 0 menunggu review |
+| Git Flutter | Sudah ada (branch `main`); perubahan Sprint 1 belum di-commit | Commit Sprint 1 menunggu review |
+| Gradle wrapper Android | `9.7.1` tidak kompatibel dengan `flutter.groovy` Flutter 3.24.3 (`groovy.xml.QName` hilang) | Build Android; perlu approval untuk menurunkan wrapper |
+| Cache Gradle `android/.gradle` | Dimiliki `root`, build sebagai `aditzero` gagal menulis `fileHashes.lock` | Build Android; perlu izin pemilik untuk membersihkan/chown |
 | Backend root ownership | Perlu izin | Sprint 6 |
 
 ---
 
-## 8. Rekomendasi Sprint 1 — Flutter Foundation
+## 8. Hasil Sprint 1 — Flutter Foundation
 
-**Status:** rekomendasi; belum dimulai; menunggu approval terpisah.
+**Status:** F1–F8 selesai dan diuji; menunggu review pemilik proyek.
 
-**Tujuan:** fondasi Flutter yang bersih, testable, dan siap dihubungkan ke Laravel tanpa membuat layar fitur final.
+### 8.1 Status subtugas
 
-**Scope utama — fondasi wajib (F1–F8):**
-- F1 struktur proyek dan hygiene.
-- F2 config/base URL.
-- F3 Dio client dan interceptor.
-- F4 envelope adapter dan error mapper.
-- F5 secure token storage.
-- F6 GetX bootstrap, routing, auth guard/401 scaffold.
-- F7 app shell dan placeholder.
-- F8 test foundation dan dokumentasi.
+| ID | Subtask | Status |
+|---|---|---|
+| F1 | Struktur proyek dan hygiene | Selesai |
+| F2 | Config dan base URL | Selesai |
+| F3 | Dio client dan interceptor | Selesai |
+| F4 | Envelope adapter dan error mapper | Selesai |
+| F5 | Secure token storage | Selesai |
+| F6 | GetX bootstrap, routing, auth guard/401 | Selesai |
+| F7 | App shell dan placeholder | Selesai |
+| F8 | Test foundation dan dokumentasi | Selesai |
 
-**Scaffold opsional (boleh ditunda):** DTO model, repository/provider interface, binding/controller placeholder, helper SQLite/outbox, connectivity/cache policy.
+O1–O5 (DTO, repository/provider, binding/controller, SQLite/outbox, connectivity/cache) **tidak dikerjakan** sesuai approval.
 
-**Ditunda:** design system, layar fitur, integrasi API nyata/autentikasi, offline sync penuh, version check (D8), GraphQL (D6), FastAPI (D7), perubahan Laravel/database/.env.
+### 8.2 File dibuat
 
-**Estimasi:** M, 1 sprint. Wajib ±18–22 file; opsional ±4–8 file; total maksimum ±22–30 file.
+| File | Fungsi |
+|---|---|
+| `lib/app.dart` | Root `GetMaterialApp`, tema sementara, initial route |
+| `lib/core/config/app_config.dart` | Base URL `--dart-define`, timeout |
+| `lib/core/errors/app_exception.dart` | `ErrorKind` dan pesan aman |
+| `lib/core/errors/error_mapper.dart` | Mapping status HTTP dan error transport |
+| `lib/core/network/api_client.dart` | Instance Dio tunggal + request ter-normalisasi |
+| `lib/core/network/api_response.dart` | Bentuk respons ternormalisasi |
+| `lib/core/network/envelope_adapter.dart` | Adapter D2 (`{data,meta,message}` dan `{success,data}`) |
+| `lib/core/network/auth_interceptor.dart` | Bearer token dan penanganan 401 |
+| `lib/core/network/safe_log_interceptor.dart` | Log debug tanpa token/password |
+| `lib/core/storage/secure_key_value_store.dart` | Pembungkus `flutter_secure_storage` |
+| `lib/core/storage/token_storage.dart` | Baca/tulis/hapus token |
+| `lib/core/routing/app_routes.dart` | Nama route |
+| `lib/core/routing/app_pages.dart` | Daftar `GetPage` |
+| `lib/core/routing/auth_middleware.dart` | Guard sesi dan fungsi redirect teruji |
+| `lib/core/session/session_manager.dart` | Status sesi dari keberadaan token |
+| `lib/features/shell/presentation/screens/app_shell_screen.dart` | App shell placeholder |
+| `lib/features/auth/presentation/screens/login_placeholder_screen.dart` | Halaman masuk placeholder |
+| `test/support/fake_secure_key_value_store.dart` | Fake secure storage untuk test |
 
-**Definition of Done:** F1–F8 selesai, app shell berjalan, analyzer bersih, test foundation lulus, route guard/401 scaffold tersedia, tidak ada version check, tidak ada perubahan di luar Flutter, progress diperbarui, laporan dan approval berikutnya diminta.
+### 8.3 File diubah / dihapus
 
-Detail lengkap ada di `docs/development-roadmap.md` bagian 4.
+| File | Perubahan |
+|---|---|
+| `lib/main.dart` | Bootstrap dependency dan `runApp(SiWorkoutApp)` |
+| `pubspec.yaml` | +`get 4.7.3`, +`dio 5.11.1`, +`flutter_secure_storage 9.2.4`; -`cupertino_icons` |
+| `pubspec.lock` | Hasil `flutter pub get` |
+| `docs/progress.md` | Bagian ini |
+| `test/widget_test.dart` | Dihapus (diganti `test/app_shell_test.dart`) |
+
+### 8.4 Hasil pengujian
+
+| Perintah | Hasil |
+|---|---|
+| `dart format --output=none --set-exit-if-changed lib test` | Bersih (0 file berubah) |
+| `flutter analyze` | **No issues found** |
+| `flutter test` | **48 test lulus**, 0 gagal |
+| `flutter build web` | **Berhasil** (`build/web`), 1 warning font Cupertino |
+| `flutter build apk --debug` | **Gagal** karena toolchain Gradle/AGP (lihat 8.5) |
+| `flutter run -d chrome` | Tidak dijalankan (opsional) |
+
+Cakupan test: `AppConfig` (5), envelope adapter (6), error mapper (12), API client/interceptor (6), token storage + sesi (10), auth guard (7), app shell (2).
+
+### 8.5 Known issues
+
+1. **Gradle wrapper `9.7.1` tidak kompatibel dengan Flutter 3.24.3.** Build Android gagal di `flutter.groovy` (`unable to resolve class groovy.xml.QName`) karena Gradle 9 menghapus kelas Groovy tersebut. Terverifikasi juga pada salinan proyek di direktori sementara, jadi bukan disebabkan kode Sprint 1. Perbaikan menuntut penurunan wrapper (misalnya 7.6.3/8.3) atau upgrade Flutter — **keduanya butuh approval**.
+2. **Cache `android/.gradle` dimiliki `root`.** Build sebagai `aditzero` gagal menulis `fileHashes.lock`. Perlu pembersihan atau `chown` oleh pemilik environment.
+3. **Warning font Cupertino pada `flutter build web`.** Muncul sekali pada build web pertama setelah `cupertino_icons` dihapus (`Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons)`). Tidak muncul lagi pada dua build berikutnya; `pubspec.lock` dan repo tidak lagi mereferensikan package tersebut. Tidak berdampak pada layar Sprint 1.
+
+### 8.6 Konfirmasi batas scope
+
+- Tidak ada panggilan API nyata dan tidak ada autentikasi nyata.
+- Tidak ada perubahan Laravel, database, `.env` backend, GraphQL, atau FastAPI.
+- Tidak ada version check (D8).
+- Tidak ada design system final atau layar fitur.
+- Flutter tetap 3.24.3; toolchain Android tidak diubah.
+
+Detail rencana ada di `docs/development-roadmap.md` bagian 4.
 
 ---
 
 ## 9. Langkah Berikutnya
 
-1. Pemilik proyek menyetujui dokumen Sprint 0.
-2. Pemilik proyek memberikan approval terpisah untuk Sprint 1.
-3. Setelah approval Sprint 1: implementasi F1–F8, test, laporan, checkpoint.
+1. Pemilik proyek me-review hasil Sprint 1 ini.
+2. Berikan keputusan terpisah untuk dua blocker Android: penurunan Gradle wrapper dan kepemilikan `android/.gradle`.
+3. Konfirmasi apakah warning font Cupertino yang muncul sekali perlu ditindaklanjuti (opsional).
 4. Jangan memulai Sprint 2 sebelum Sprint 1 disetujui selesai.
 5. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
 6. Jangan mengimplementasikan version check sebelum D8 diputuskan.
@@ -218,3 +284,4 @@ Detail lengkap ada di `docs/development-roadmap.md` bagian 4.
 |---|---|
 | 9 Desember 2026 | Sprint 0: audit Flutter, dokumentasi, mockup, Laravel, REST API, GraphQL, FastAPI; membuat 5 dokumen; mencatat keputusan D1–D5 dan item terbuka D6–D9 |
 | 10 Desember 2026 | Revisi Sprint 0: rename file instruksi menjadi `AGENTS.md`; koreksi rekap endpoint 18; penegasan D8; Sprint 1 dipecah menjadi F1–F8 wajib, scaffold opsional, dan pekerjaan ditunda |
+| 10 Desember 2026 | Sprint 1 F1–F8: fondasi GetX/Dio/secure storage/envelope adapter/error mapper/route guard/app shell; 48 test lulus; analyzer bersih; build web berhasil; build Android terblokir Gradle wrapper dan kepemilikan cache |

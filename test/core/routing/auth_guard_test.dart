@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:siworkout_mobile/core/routing/app_routes.dart';
+import 'package:siworkout_mobile/core/routing/auth_middleware.dart';
+
+void main() {
+  group('resolveAuthRedirect', () {
+    test('route terproteksi tanpa sesi diarahkan ke login', () {
+      expect(
+        resolveAuthRedirect(route: AppRoutes.shell, isAuthenticated: false),
+        AppRoutes.login,
+      );
+    });
+
+    test('route terproteksi dengan sesi tidak diarahkan', () {
+      expect(
+        resolveAuthRedirect(route: AppRoutes.shell, isAuthenticated: true),
+        isNull,
+      );
+    });
+
+    test('halaman login tetap dapat diakses tanpa sesi', () {
+      expect(
+        resolveAuthRedirect(route: AppRoutes.login, isAuthenticated: false),
+        isNull,
+      );
+    });
+
+    test('pengguna yang sudah masuk diarahkan keluar dari halaman login', () {
+      expect(
+        resolveAuthRedirect(route: AppRoutes.login, isAuthenticated: true),
+        AppRoutes.shell,
+      );
+    });
+
+    test('route tidak dikenal tanpa sesi tidak diarahkan', () {
+      expect(
+        resolveAuthRedirect(route: '/tidak-ada', isAuthenticated: false),
+        isNull,
+      );
+    });
+
+    test('route null tidak diarahkan', () {
+      expect(
+        resolveAuthRedirect(route: null, isAuthenticated: false),
+        isNull,
+      );
+    });
+  });
+
+  test('daftar route terproteksi memuat app shell', () {
+    expect(protectedRoutes, contains(AppRoutes.shell));
+    expect(protectedRoutes, isNot(contains(AppRoutes.login)));
+  });
+}

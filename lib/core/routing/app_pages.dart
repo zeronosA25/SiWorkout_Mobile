@@ -1,0 +1,22 @@
+import 'package:get/get.dart';
+
+import '../../features/auth/presentation/screens/login_placeholder_screen.dart';
+import '../../features/shell/presentation/screens/app_shell_screen.dart';
+import '../session/session_manager.dart';
+import 'app_routes.dart';
+import 'auth_middleware.dart';
+
+/// Daftar route aplikasi.
+List<GetPage<dynamic>> createAppPages(SessionManager session) {
+  return <GetPage<dynamic>>[
+    GetPage<void>(
+      name: AppRoutes.shell,
+      page: () => const AppShellScreen(),
+      middlewares: <GetMiddleware>[AuthMiddleware(session: session)],
+    ),
+    GetPage<void>(
+      name: AppRoutes.login,
+      page: () => const LoginPlaceholderScreen(),
+    ),
+  ];
+}
