@@ -24,6 +24,8 @@ class SafeLogInterceptor extends Interceptor {
     'password',
     'password_confirmation',
     'secret',
+    'client_secret',
+    'api_key',
     'api-key',
     'apikey',
   };
@@ -31,7 +33,7 @@ class SafeLogInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (enabled) {
-      _logger('→ ${options.method} ${options.uri}');
+      _logger('→ ${options.method} ${sanitizeUri(options.uri)}');
       _logger('  headers: ${sanitize(options.headers)}');
       if (options.data != null) {
         _logger('  body: ${sanitize(options.data)}');
@@ -46,7 +48,7 @@ class SafeLogInterceptor extends Interceptor {
     if (enabled) {
       _logger(
         '← ${response.statusCode} ${response.requestOptions.method} '
-        '${response.requestOptions.uri}',
+        '${sanitizeUri(response.requestOptions.uri)}',
       );
       _logger('  data: ${sanitize(response.data)}');
     }
@@ -58,10 +60,56 @@ class SafeLogInterceptor extends Interceptor {
     if (enabled) {
       _logger(
         '✕ ${err.response?.statusCode} ${err.requestOptions.method} '
-        '${err.requestOptions.uri}',
+        '${sanitizeUri(err.requestOptions.uri)}',
       );
     }
     handler.next(err);
+  }
+
+  /// Menyalin URI untuk log tanpa membocorkan query parameter sensitif.
+  ///
+  /// Path dan parameter non-sensitif dipertahankan, termasuk parameter yang
+  /// berulang. URI asli milik Dio tidak pernah diubah.
+  static String sanitizeUri(Uri uri) {
+    final rawQuery = uri.query;
+    if (rawQuery.isEmpty) {
+      return uri.toString();
+    }
+
+    final sanitizedQuery = rawQuery.split('&').map((pair) {
+      if (pair.isEmpty) {
+        return pair;
+      }
+
+      final separatorIndex = pair.indexOf('=');
+      final rawKey =
+          separatorIndex == -1 ? pair : pair.substring(0, separatorIndex);
+
+      if (!_isSensitive(_decodeQueryKey(rawKey))) {
+        return pair;
+      }
+
+      return separatorIndex == -1 ? rawKey : '$rawKey=$redacted';
+    }).join('&');
+
+    final text = uri.toString();
+    final queryStart = text.indexOf('?');
+    if (queryStart == -1) {
+      return text;
+    }
+    final fragmentStart = text.indexOf('#', queryStart);
+    final prefix = text.substring(0, queryStart);
+    final suffix = fragmentStart == -1 ? '' : text.substring(fragmentStart);
+
+    return '$prefix?$sanitizedQuery$suffix';
+  }
+
+  static String _decodeQueryKey(String rawKey) {
+    try {
+      return Uri.decodeQueryComponent(rawKey);
+    } catch (_) {
+      return rawKey;
+    }
   }
 
   /// Menyalin struktur data sambil meredaksi nilai sensitif.

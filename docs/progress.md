@@ -1,10 +1,10 @@
 # Progress SiWorkout Mobile
 
-**Terakhir diperbarui:** 10 Desember 2026
+**Terakhir diperbarui:** 12 Desember 2026
 
-**Sprint aktif:** Sprint 1 — Flutter Foundation (menunggu review)
+**Sprint aktif:** Sprint 1 — Flutter Foundation (remediasi, menunggu review)
 
-**Status:** F1–F8 selesai diimplementasikan dan diuji. **Sprint 2 belum dimulai** dan menunggu approval terpisah.
+**Status:** F1–F8 selesai; remediasi Gradle wrapper dan redaksi URI selesai. Kepemilikan `android/.gradle` sudah diperbaiki pemilik dan terverifikasi. **Build APK masih gagal** pada kompilasi plugin `path_provider_android` karena `jlink` JDK 21 tidak dapat memproses Android platform 34; belum ada APK. **Sprint 2 belum dimulai.**
 
 ---
 
@@ -13,7 +13,7 @@
 | Sprint | Status | Catatan |
 |---|---|---|
 | Sprint 0 — Project Audit and Planning | **Selesai; disetujui** | Audit read-only + 5 dokumen + revisi konsistensi |
-| Sprint 1 — Flutter Foundation | **F1–F8 selesai; menunggu review** | 48 test lulus, analyzer bersih, build web berhasil, build Android terblokir toolchain |
+| Sprint 1 — Flutter Foundation | **F1–F8 + remediasi selesai; menunggu review** | 63 test lulus, analyzer bersih, Gradle wrapper 8.5, ownership cache benar; build APK gagal di `jlink` JDK 21 |
 | Sprint 2–9 | Belum dimulai | Mengikuti roadmap |
 
 ---
@@ -139,7 +139,7 @@
 | Versi secure storage | `flutter_secure_storage` **9.2.4**; 10.3.4 menuntut `compileSdk 36`/`minSdk 23` sehingga butuh upgrade toolchain |
 | Lint | `flutter_lints` tetap `^4.0.0`; upgrade lint ditunda |
 | `cupertino_icons` | Dihapus dari dependency (keputusan A3); menimbulkan warning font pada build web |
-| Toolchain Android | Flutter 3.24.3, AGP 8.1.0, Gradle 9.7.1 dipertahankan; tidak ada upgrade |
+| Toolchain Android | Flutter 3.24.3, AGP 8.1.0, Kotlin 1.8.22, Java 21 dipertahankan; Gradle wrapper **8.5** setelah remediasi 12 Desember 2026 |
 
 ---
 
@@ -178,8 +178,9 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 | D8 versi minimum | Ditunda; mekanisme belum diputuskan | Tidak diimplementasikan pada Sprint 1; perlu keputusan sebelum fitur version check |
 | D9 HTML | Ditunda | Sprint 4 |
 | Git Flutter | Sudah ada (branch `main`); perubahan Sprint 1 belum di-commit | Commit Sprint 1 menunggu review |
-| Gradle wrapper Android | `9.7.1` tidak kompatibel dengan `flutter.groovy` Flutter 3.24.3 (`groovy.xml.QName` hilang) | Build Android; perlu approval untuk menurunkan wrapper |
-| Cache Gradle `android/.gradle` | Dimiliki `root`, build sebagai `aditzero` gagal menulis `fileHashes.lock` | Build Android; perlu izin pemilik untuk membersihkan/chown |
+| Gradle wrapper Android | **Selesai** — diturunkan ke `8.5`; error `groovy.xml.QName` tidak lagi muncul | Build Android |
+| Cache Gradle `android/.gradle` | **Selesai** — sudah `aditzero:aditzero`; tidak ada entri milik user/grup lain | Build APK |
+| Build APK Android | **Gagal** — `:path_provider_android:compileDebugJavaWithJavac` gagal karena `jlink` JDK 21 (`ModuleTarget is malformed: platformString missing delimiter: android`) | Perlu keputusan terpisah; toolchain tidak diubah |
 | Backend root ownership | Perlu izin | Sprint 6 |
 
 ---
@@ -225,6 +226,7 @@ O1–O5 (DTO, repository/provider, binding/controller, SQLite/outbox, connectivi
 | `lib/features/shell/presentation/screens/app_shell_screen.dart` | App shell placeholder |
 | `lib/features/auth/presentation/screens/login_placeholder_screen.dart` | Halaman masuk placeholder |
 | `test/support/fake_secure_key_value_store.dart` | Fake secure storage untuk test |
+| `test/core/network/safe_log_interceptor_test.dart` | Test redaksi header/body/URI (remediasi 12 Desember 2026) |
 
 ### 8.3 File diubah / dihapus
 
@@ -235,25 +237,37 @@ O1–O5 (DTO, repository/provider, binding/controller, SQLite/outbox, connectivi
 | `pubspec.lock` | Hasil `flutter pub get` |
 | `docs/progress.md` | Bagian ini |
 | `test/widget_test.dart` | Dihapus (diganti `test/app_shell_test.dart`) |
+| `android/gradle/wrapper/gradle-wrapper.properties` | Remediasi: Gradle `9.7.1` → `8.5` |
+| `lib/core/network/safe_log_interceptor.dart` | Remediasi: sanitasi URI dan tambahan key sensitif |
 
 ### 8.4 Hasil pengujian
 
 | Perintah | Hasil |
 |---|---|
-| `dart format --output=none --set-exit-if-changed lib test` | Bersih (0 file berubah) |
+| `dart format lib test` | Bersih (0 file berubah) |
 | `flutter analyze` | **No issues found** |
-| `flutter test` | **48 test lulus**, 0 gagal |
-| `flutter build web` | **Berhasil** (`build/web`), 1 warning font Cupertino |
-| `flutter build apk --debug` | **Gagal** karena toolchain Gradle/AGP (lihat 8.5) |
+| `flutter test` | **63 test lulus**, 0 gagal |
+| `flutter build web` | **Berhasil** (`build/web`), 1 warning font Cupertino sekali muncul |
+| `flutter build apk --debug` | **Gagal** — ownership sudah benar; berhenti di `:path_provider_android:compileDebugJavaWithJavac` karena `jlink` (lihat 8.5) |
 | `flutter run -d chrome` | Tidak dijalankan (opsional) |
 
-Cakupan test: `AppConfig` (5), envelope adapter (6), error mapper (12), API client/interceptor (6), token storage + sesi (10), auth guard (7), app shell (2).
+Cakupan test: `AppConfig` (5), envelope adapter (6), error mapper (12), API client/interceptor (6), token storage + sesi (10), auth guard (7), app shell (2), SafeLogInterceptor (15).
 
 ### 8.5 Known issues
 
-1. **Gradle wrapper `9.7.1` tidak kompatibel dengan Flutter 3.24.3.** Build Android gagal di `flutter.groovy` (`unable to resolve class groovy.xml.QName`) karena Gradle 9 menghapus kelas Groovy tersebut. Terverifikasi juga pada salinan proyek di direktori sementara, jadi bukan disebabkan kode Sprint 1. Perbaikan menuntut penurunan wrapper (misalnya 7.6.3/8.3) atau upgrade Flutter — **keduanya butuh approval**.
-2. **Cache `android/.gradle` dimiliki `root`.** Build sebagai `aditzero` gagal menulis `fileHashes.lock`. Perlu pembersihan atau `chown` oleh pemilik environment.
-3. **Warning font Cupertino pada `flutter build web`.** Muncul sekali pada build web pertama setelah `cupertino_icons` dihapus (`Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons)`). Tidak muncul lagi pada dua build berikutnya; `pubspec.lock` dan repo tidak lagi mereferensikan package tersebut. Tidak berdampak pada layar Sprint 1.
+1. **Build APK gagal pada transformasi JDK plugin.** Kepemilikan `android/.gradle` sudah benar dan Gradle 8.5 berhasil dijalankan, tetapi build berhenti di `:path_provider_android:compileDebugJavaWithJavac`:
+
+   ```
+   Execution failed for task ':path_provider_android:compileDebugJavaWithJavac'.
+   > Could not resolve all files for configuration ':path_provider_android:androidJdkImage'.
+      > Failed to transform core-for-system-modules.jar ...
+         > Error while executing process /usr/lib/jvm/java-21-openjdk-amd64/bin/jlink ...
+   Error: jdk.tools.jlink.plugin.PluginException:
+   ModuleTarget is malformed: platformString missing delimiter: android
+   ```
+
+   Tidak ada APK yang dihasilkan (`build/app/outputs/flutter-apk/` tidak ada). Perbaikan kemungkinan menyentuh JDK/AGP/SDK sehingga **di luar scope remediasi** dan membutuhkan approval terpisah. Toolchain tidak diubah pada sesi ini.
+2. **Warning font Cupertino pada `flutter build web`.** Muncul sekali pada build web pertama setelah `cupertino_icons` dihapus (`Expected to find fonts for (MaterialIcons, packages/cupertino_icons/CupertinoIcons)`). Tidak muncul lagi pada build berikutnya; `pubspec.lock` dan repo tidak lagi mereferensikan package tersebut. Tidak berdampak pada layar Sprint 1.
 
 ### 8.6 Konfirmasi batas scope
 
@@ -261,17 +275,37 @@ Cakupan test: `AppConfig` (5), envelope adapter (6), error mapper (12), API clie
 - Tidak ada perubahan Laravel, database, `.env` backend, GraphQL, atau FastAPI.
 - Tidak ada version check (D8).
 - Tidak ada design system final atau layar fitur.
-- Flutter tetap 3.24.3; toolchain Android tidak diubah.
+- Flutter, AGP, Kotlin, dan Java tidak diubah.
 
 Detail rencana ada di `docs/development-roadmap.md` bagian 4.
+
+### 8.7 Remediasi Sprint 1 (12 Desember 2026)
+
+**Disetujui pemilik proyek:** penurunan Gradle wrapper, perbaikan kepemilikan `android/.gradle`, dan redaksi query parameter pada `SafeLogInterceptor`.
+
+| Task | Status | Keterangan |
+|---|---|---|
+| Gradle wrapper `9.7.1` → `8.5` | **Selesai** | Hanya `android/gradle/wrapper/gradle-wrapper.properties` yang diubah; AGP 8.1.0, Kotlin 1.8.22, Java 21 tetap |
+| Kepemilikan `android/.gradle` | **Selesai** | Pemilik sudah menjalankan `chown`; seluruh isi terverifikasi `aditzero:aditzero` |
+| Build APK setelah ownership diperbaiki | **Gagal** | `:path_provider_android:compileDebugJavaWithJavac` gagal karena `jlink` JDK 21; tidak ada APK; tidak ada perubahan toolchain |
+| Redaksi query parameter `SafeLogInterceptor` | **Selesai** | `sanitizeUri` dipakai pada `onRequest`, `onResponse`, `onError`; 15 test baru |
+
+**Detail redaksi URI:**
+- Nama parameter dibandingkan case-insensitive memakai `_isSensitive` yang sama dengan header/body.
+- Key sensitif: `token`, `access_token`, `refresh_token`, `password`, `password_confirmation`, `secret`, `client_secret`, `api_key`, `api-key`, `apikey`, `authorization`, `cookie`, `set-cookie`.
+- Path dan parameter non-sensitif dipertahankan; parameter berulang dipertahankan jumlahnya dengan nilai `[REDACTED]`.
+- `RequestOptions`/`Uri` milik Dio tidak diubah; sanitasi hanya menghasilkan string untuk log.
+- Logging tetap nonaktif secara default (`enabled = false`).
+
+**Hasil:** `flutter analyze` bersih, 63 test lulus, ownership cache benar, Gradle 8.5 berjalan. Build APK tetap **gagal** pada `jlink` JDK 21 dan **belum** dinyatakan berhasil; tidak ada APK.
 
 ---
 
 ## 9. Langkah Berikutnya
 
-1. Pemilik proyek me-review hasil Sprint 1 ini.
-2. Berikan keputusan terpisah untuk dua blocker Android: penurunan Gradle wrapper dan kepemilikan `android/.gradle`.
-3. Konfirmasi apakah warning font Cupertino yang muncul sekali perlu ditindaklanjuti (opsional).
+1. Pemilik proyek memutuskan pendekatan toolchain Android untuk mengatasi kegagalan `jlink` JDK 21 (misalnya penyesuaian JDK/AGP/SDK). Perubahan tersebut membutuhkan approval terpisah.
+2. Setelah keputusan diberikan, jalankan ulang `flutter build apk --debug` dan laporkan hasilnya.
+3. Pemilik proyek me-review hasil Sprint 1 beserta remediasi.
 4. Jangan memulai Sprint 2 sebelum Sprint 1 disetujui selesai.
 5. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
 6. Jangan mengimplementasikan version check sebelum D8 diputuskan.
@@ -285,3 +319,4 @@ Detail rencana ada di `docs/development-roadmap.md` bagian 4.
 | 9 Desember 2026 | Sprint 0: audit Flutter, dokumentasi, mockup, Laravel, REST API, GraphQL, FastAPI; membuat 5 dokumen; mencatat keputusan D1–D5 dan item terbuka D6–D9 |
 | 10 Desember 2026 | Revisi Sprint 0: rename file instruksi menjadi `AGENTS.md`; koreksi rekap endpoint 18; penegasan D8; Sprint 1 dipecah menjadi F1–F8 wajib, scaffold opsional, dan pekerjaan ditunda |
 | 10 Desember 2026 | Sprint 1 F1–F8: fondasi GetX/Dio/secure storage/envelope adapter/error mapper/route guard/app shell; 48 test lulus; analyzer bersih; build web berhasil; build Android terblokir Gradle wrapper dan kepemilikan cache |
+| 12 Desember 2026 | Remediasi Sprint 1: Gradle wrapper 9.7.1 → 8.5; redaksi query parameter `SafeLogInterceptor` + 15 test baru; total 63 test lulus; ownership `android/.gradle` diperbaiki; build APK gagal pada `jlink` JDK 21 (`ModuleTarget is malformed`) dan belum menghasilkan APK |
