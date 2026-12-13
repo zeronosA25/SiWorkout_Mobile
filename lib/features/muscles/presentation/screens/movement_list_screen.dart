@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../shared/widgets/app_error_state.dart';
@@ -100,9 +101,16 @@ class MovementListScreen extends StatelessWidget {
                   separatorBuilder: (context, index) =>
                       const SizedBox(height: AppSpacing.xs),
                   itemBuilder: (context, index) {
+                    final movement = movements[index];
                     return MovementCard(
-                      movement: movements[index],
+                      movement: movement,
                       muscleName: muscleName,
+                      onTap: () => Get.toNamed<void>(
+                        AppRoutes.movementDetailPath(
+                          movement.slug,
+                          type: controller.filter.value.apiValue,
+                        ),
+                      ),
                     );
                   },
                 ),

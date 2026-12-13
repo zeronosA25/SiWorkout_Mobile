@@ -50,6 +50,7 @@ void main() {
   test('daftar route terproteksi memuat app shell', () {
     expect(protectedRoutes, contains(AppRoutes.shell));
     expect(protectedRoutes, contains(AppRoutes.movementList));
+    expect(protectedRoutes, contains(AppRoutes.movementDetail));
     expect(protectedRoutes, isNot(contains(AppRoutes.login)));
   });
 
@@ -77,6 +78,38 @@ void main() {
         isAuthenticated: false,
       ),
       isNull,
+    );
+  });
+
+  test('detail gerakan dengan query filter juga terproteksi', () {
+    expect(
+      resolveAuthRedirect(
+        route: '/latihan/gerakan/push-up/detail?tipe=home',
+        isAuthenticated: false,
+      ),
+      AppRoutes.login,
+    );
+    expect(
+      resolveAuthRedirect(
+        route: '/latihan/gerakan/push-up/detail?tipe=home',
+        isAuthenticated: true,
+      ),
+      isNull,
+    );
+    expect(
+      AppRoutes.movementDetailPath('push-up', type: 'home'),
+      '/latihan/gerakan/push-up/detail?tipe=home',
+    );
+  });
+
+  test('slug dengan karakter khusus di-encode pada path detail', () {
+    expect(
+      AppRoutes.movementDetailPath('gerakan aneh', type: 'gym'),
+      '/latihan/gerakan/gerakan%20aneh/detail?tipe=gym',
+    );
+    expect(
+      AppRoutes.movementDetailPath('gerakan aneh'),
+      '/latihan/gerakan/gerakan%20aneh/detail',
     );
   });
 }

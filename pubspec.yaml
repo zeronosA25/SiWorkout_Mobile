@@ -32,8 +32,10 @@ dependencies:
     sdk: flutter
 
   dio: 5.11.1
+  flutter_html: 3.0.0-beta.2
   flutter_secure_storage: 9.2.4
   get: 4.7.3
+  youtube_player_flutter: 9.1.2
 
 dev_dependencies:
   flutter_test:

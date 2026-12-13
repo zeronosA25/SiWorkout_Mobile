@@ -8,7 +8,7 @@
 
 **Keputusan yang sudah disetujui:** D1–D5
 
-**Keputusan yang masih terbuka:** D6–D9
+**Keputusan yang masih terbuka:** D6–D8
 
 ---
 
@@ -123,6 +123,14 @@ lib/
 | Controller (GetX) | Repository, state | Mengandung query database/HTTP mentah |
 | Repository | Provider remote/local | Mengandung detail widget |
 | Provider remote | Dio, envelope adapter | Mengandung aturan bisnis produk |
+
+**Catatan implementasi Sprint 4:**
+
+- Detail gerakan memakai route `/latihan/gerakan/:slug/detail` dengan query opsional `tipe=gym|home`.
+- Navigasi sebelumnya/berikutnya memakai `Get.offNamed` agar route detail tidak menumpuk dan URL selalu mencerminkan slug aktif.
+- Controller detail diberi tag slug; layar menangkap slug sekali di `initState` agar route pengganti tidak memakai controller lama.
+- Player YouTube dibuat hanya untuk platform Android/iOS dan `videoId` valid; controller di-dispose saat widget berubah atau dilepas. Web menampilkan poster.
+- Konten HTML dirender `AppRichContent`, bukan WebView; tidak ada eksekusi JavaScript, pemuatan gambar, atau navigasi tautan.
 | Provider local | SQLite/preferences/secure storage | Mengandung aturan bisnis produk |
 
 **Catatan konflik dokumen:** BRD bagian 11 menyebut `provider/ChangeNotifier`, sedangkan `AGENTS.md` mewajibkan GetX. Proyek mengikuti `AGENTS.md`; istilah “provider” dalam struktur di atas berarti *data provider* (remote/local), bukan package Provider.
@@ -334,7 +342,7 @@ Konfigurasi tidak boleh ditanam sebagai konstanta yang tersebar. Semua akses bas
 | D6 | GraphQL: konsumen, scope, auth, library | Ditunda |
 | D7 | FastAPI: use case dan arah integrasi | Ditunda |
 | D8 | Mekanisme cek versi minimum aplikasi | Ditunda — belum diputuskan; tidak diimplementasikan pada Sprint 1; harus diputuskan sebelum fitur version check dibuat; tidak ada endpoint/konfigurasi final yang ditetapkan |
-| D9 | Representasi konten HTML (`guide`, `common_mistakes`) | Ditunda |
+| D9 | Representasi konten HTML (`guide`, `common_mistakes`) | **Diputuskan (Sprint 4):** `flutter_html 3.0.0-beta.2`, denylist tag berbahaya, tautan nonaktif, tag tak dikenal fail-safe |
 
 ---
 
@@ -345,7 +353,7 @@ Konfigurasi tidak boleh ditanam sebagai konstanta yang tersebar. Semua akses bas
 | Flutter 3.24.3 tertinggal dari package terbaru | Dependency tidak bisa di-upgrade | Pin versi kompatibel; audit sebelum menambah package |
 | API Laravel belum `/api/v1` dan belum Sanctum | Auth/checklist belum bisa diintegrasikan | Adapter + base URL configurable; Sprint 6 |
 | Checklist backend level hari | Tidak sesuai BRD/mockup | Perluas model ke `detail_jadwal` pada Sprint 6 |
-| HTML mentah dari API | Flutter perlu renderer atau transformasi | Putuskan D9 sebelum Sprint 4 |
+| HTML mentah dari API | Flutter perlu renderer atau transformasi | D9 final: `AppRichContent` menghapus script/style, melarang media/iframe/gambar, dan menonaktifkan tautan |
 | GraphQL/FastAPI tanpa use case | Pekerjaan berisiko mengarang fitur | Gate approval Sprint 7/8 |
 | Git belum di-commit setelah audit/revisi | Perubahan sulit dilacak | Repo Git sudah ada (`main`); commit Sprint 0 menunggu review |
 | Laravel dimiliki `root` | Sulit diubah dari user biasa | Backend hanya disentuh pada sprint backend dengan izin |

@@ -2,9 +2,9 @@
 
 **Terakhir diperbarui:** 13 Desember 2026
 
-**Sprint aktif:** Sprint 3 — Home and Muscle Features (menunggu review)
+**Sprint aktif:** Sprint 4 — Workout Features (menunggu review)
 
-**Status:** Sprint 1 dan Sprint 2 selesai. **Sprint 3 S3-1–S3-7 selesai**: layer data katalog, Beranda dengan statistik, Peta Tubuh, Daftar Gerakan dengan filter Gym/Home, integrasi shell/routing, 158 test lulus, analyzer bersih, dan build web berhasil. **Sprint 4 belum dimulai.**
+**Status:** Sprint 1–3 selesai. **Sprint 4 S4-1–S4-8 selesai**: detail gerakan, renderer HTML aman, player YouTube dengan lifecycle benar, navigasi sebelumnya/berikutnya berbasis filter, routing detail terproteksi, 231 test lulus, analyzer bersih, dan build web berhasil. **Sprint 5 belum dimulai.**
 
 ---
 
@@ -15,8 +15,9 @@
 | Sprint 0 — Project Audit and Planning | **Selesai; disetujui** | Audit read-only + 5 dokumen + revisi konsistensi |
 | Sprint 1 — Flutter Foundation | **Selesai; dilanjutkan ke Sprint 2** | 63 test lulus, analyzer bersih, Gradle wrapper 8.5, ownership cache benar; build APK gagal di `jlink` JDK 21 (known issue) |
 | Sprint 2 — Design System and UI Components | **S2-1–S2-7 selesai; disetujui dan di-commit** | 92 test lulus, analyzer bersih, build web berhasil; commit `babe0bd sprint 2 berhasil` |
-| Sprint 3 — Home and Muscle Features | **S3-1–S3-7 selesai; menunggu review** | 158 test lulus, analyzer bersih, build web berhasil; data katalog nyata dari REST Laravel |
-| Sprint 4–9 | Belum dimulai | Mengikuti roadmap |
+| Sprint 3 — Home and Muscle Features | **S3-1–S3-7 selesai; di-commit** | 158 test lulus, analyzer bersih, build web berhasil; commit `3655784 Menyelesaikan Sprint 3` |
+| Sprint 4 — Workout Features | **S4-1–S4-8 selesai; menunggu review** | 231 test lulus, analyzer bersih, build web berhasil; detail gerakan + HTML aman + video + navigasi filter |
+| Sprint 5–9 | Belum dimulai | Mengikuti roadmap |
 
 ---
 
@@ -132,7 +133,7 @@
 | D6 | GraphQL: konsumen, scope, auth, library | **Ditunda** | Sprint 7 belum bisa direncanakan detail |
 | D7 | FastAPI: use case dan arah integrasi | **Ditunda** | Sprint 8 blocked |
 | D8 | Mekanisme cek versi minimum aplikasi | **Ditunda — belum diputuskan** | Tidak diimplementasikan pada Sprint 1; harus diputuskan sebelum fitur version check; tidak ada endpoint/konfigurasi final |
-| D9 | Representasi HTML `guide`/`common_mistakes` | **Ditunda** | Perlu diputuskan sebelum Sprint 4 |
+| D9 | Representasi HTML `guide`/`common_mistakes` | **Diputuskan (Sprint 4)** | `flutter_html 3.0.0-beta.2`, sanitasi script/style, denylist media, tautan nonaktif |
 
 ### 5.1 Keputusan implementasi Sprint 1 (disetujui)
 
@@ -159,11 +160,11 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 | `sqflite` | 2.4.1 | 2.4.2+ butuh Dart lebih baru |
 | `path_provider` | 2.1.5 | 2.1.6 butuh Dart 3.10+ |
 | `cached_network_image` | 3.4.1 | 4.x butuh Dart 3.12+ |
-| `youtube_player_flutter` | 9.1.3 | 10.x+ butuh Dart 3.10+ |
-| `flutter_html` | 3.0.0 | Hanya jika D9 memilih HTML |
+| `youtube_player_flutter` | 9.1.2 | **Diinstal Sprint 4**; 9.1.3 gagal compile (`Color.withValues`), 10.x+ butuh Dart 3.10+ |
+| `flutter_html` | 3.0.0-beta.2 | **Diinstal Sprint 4**; 3.0.0 menuntut `collection ^1.19.0` yang bentrok dengan Flutter 3.24.3 |
 | `graphql_flutter` | 5.3.0 | Hanya setelah D6 |
 
-**Catatan:** `get`, `dio`, dan `flutter_secure_storage` diinstal pada Sprint 1 dan resolusi dependency berhasil tanpa konflik. Package scaffold opsional (O1–O5) belum diinstal.
+**Catatan:** `get`, `dio`, dan `flutter_secure_storage` diinstal pada Sprint 1; `flutter_html` dan `youtube_player_flutter` diinstal pada Sprint 4. Semua resolusi dependency berhasil tanpa upgrade Flutter. Package scaffold opsional (O1–O5) belum diinstal.
 
 ---
 
@@ -179,7 +180,7 @@ Lingkungan: Flutter 3.24.3 / Dart 3.5.3. Detail lengkap ada di `docs/development
 | D6 GraphQL | Ditunda | Sprint 7 |
 | D7 FastAPI | Ditunda | Sprint 8 |
 | D8 versi minimum | Ditunda; mekanisme belum diputuskan | Tidak diimplementasikan pada Sprint 1; perlu keputusan sebelum fitur version check |
-| D9 HTML | Ditunda | Sprint 4 |
+| D9 HTML | **Selesai** — `flutter_html 3.0.0-beta.2` | Sprint 4 |
 | Git Flutter | Sudah ada (branch `main`); perubahan Sprint 1 belum di-commit | Commit Sprint 1 menunggu review |
 | Gradle wrapper Android | **Selesai** — diturunkan ke `8.5`; error `groovy.xml.QName` tidak lagi muncul | Build Android |
 | Cache Gradle `android/.gradle` | **Selesai** — sudah `aditzero:aditzero`; tidak ada entri milik user/grup lain | Build APK |
@@ -558,18 +559,142 @@ Layout portrait diuji pada **320×568** dan **360×800** untuk Beranda, Peta Tub
 
 ---
 
-## 11. Langkah Berikutnya
+## 11. Hasil Sprint 4 — Workout Features
 
-1. Pemilik proyek me-review hasil Sprint 3 (Beranda, Peta Tubuh, Daftar Gerakan) sebelum melanjutkan.
-2. Jangan memulai Sprint 4 sebelum Sprint 3 disetujui selesai; D9 (representasi HTML `guide`/`common_mistakes`) harus diputuskan lebih dulu.
-3. Pemilik proyek memutuskan pendekatan toolchain Android untuk kegagalan `jlink` JDK 21; perubahan tersebut membutuhkan approval terpisah.
-4. Jadwalkan perbaikan kontrak `image` relatif pada `GET /api/muscles/{slug}` sebagai bagian Sprint 6.
-5. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
-6. Jangan mengimplementasikan version check sebelum D8 diputuskan.
+**Status:** S4-1–S4-8 selesai; menunggu review. Detail gerakan memakai `GET /api/workouts/{slug}` yang sudah ada; tidak ada perubahan backend.
+
+### 11.1 Status subtugas
+
+| ID | Subtask | Status | Keterangan |
+|---|---|---|---|
+| S4-1 | DTO, provider, repository detail | **Selesai** | `WorkoutDetail`, `WorkoutRemoteProvider`, `WorkoutRepository` cache/in-flight |
+| S4-2 | Controller detail dan filter | **Selesai** | Detail + sibling, filter Gym/Home, fallback seluruh otot |
+| S4-3 | Renderer HTML aman | **Selesai** | `AppRichContent` dengan denylist tag dan sanitasi script/style |
+| S4-4 | Media dan player YouTube | **Selesai** | Player Android/iOS, poster-only di web, disposal controller |
+| S4-5 | Layar detail dan navigasi | **Selesai** | Section kondisional, bar sebelumnya/berikutnya, route replacement |
+| S4-6 | Routing dan guard | **Selesai** | `/latihan/gerakan/:slug/detail`, query `tipe`, proteksi auth |
+| S4-7 | Test dan regresi | **Selesai** | 73 test baru; total 231 test lulus |
+| S4-8 | Verifikasi dan dokumentasi | **Selesai** | Format, analyze, test, build web, dokumen ini |
+
+### 11.2 Keputusan yang diterapkan
+
+| Kode | Keputusan |
+|---|---|
+| D9-rev | `flutter_html: 3.0.0-beta.2`; HTML dirender sebagai teks kaya, bukan halaman web |
+| D-S4-1 | `youtube_player_flutter: 9.1.2`; 9.1.3 tidak kompatibel dengan Flutter 3.24.3 |
+| D-S4-2 | Filter Gym/Home diteruskan ke detail; tanpa konteks memakai seluruh gerakan otot |
+| D-S4-3 | Sebelumnya/berikutnya mengganti route aktif; URL selalu berisi slug yang tampil |
+| D-S4-4 | `equipments` diparse tetapi tidak dirender |
+| D-S4-5 | Tanpa video hanya poster; tidak ada tombol play palsu |
+| D-S4-6 | Menu tiga titik tidak dibuat |
+
+### 11.3 Dependency
+
+| Package | Versi | Peran |
+|---|---|---|
+| `flutter_html` | `3.0.0-beta.2` | Render HTML `guide` dan `common_mistakes` |
+| `youtube_player_flutter` | `9.1.2` | Player inline Android/iOS |
+| `html` (transitif) | `0.15.4` | Parser internal `flutter_html` |
+| `flutter_inappwebview` (transitif) | `6.1.5` | WebView player |
+
+Flutter 3.24.3, Dart 3.5.3, dan `collection 1.18.0` tidak berubah.
+
+### 11.4 File dibuat
+
+| File | Isi |
+|---|---|
+| `lib/data/models/workout_detail.dart` | DTO detail + validasi `video_id` + `imageUrl` |
+| `lib/data/providers/workout_remote_provider.dart` | GET `/workouts/{slug}` |
+| `lib/data/repositories/workout_repository.dart` | Cache memori, dedupe request, akses cache sinkron |
+| `lib/features/workouts/controllers/movement_detail_controller.dart` | State detail, sibling, filter, fallback |
+| `lib/features/workouts/bindings/movement_detail_binding.dart` | Controller bertag slug |
+| `lib/features/workouts/presentation/screens/movement_detail_screen.dart` | Layar detail |
+| `lib/features/workouts/presentation/widgets/movement_media_section.dart` | Player/poster kondisional |
+| `lib/features/workouts/presentation/widgets/youtube_video_player.dart` | Player dengan disposal |
+| `lib/features/workouts/presentation/widgets/movement_navigation_bar.dart` | Bar sebelumnya/berikutnya |
+| `lib/shared/widgets/app_rich_content.dart` | Renderer HTML aman |
+| `test/data/models/workout_detail_test.dart` | 14 test model |
+| `test/data/providers/workout_remote_provider_test.dart` | 4 test provider |
+| `test/data/repositories/workout_repository_test.dart` | 7 test repository |
+| `test/features/workouts/movement_detail_controller_test.dart` | 12 test controller |
+| `test/features/workouts/movement_detail_screen_test.dart` | 12 test layar |
+| `test/features/workouts/movement_detail_navigation_test.dart` | 7 test navigasi |
+| `test/shared/widgets/app_rich_content_test.dart` | 13 test keamanan/render HTML |
+| `test/features/sprint4_portrait_test.dart` | 2 test portrait |
+| `test/support/fake_workout_remote_provider.dart` | Fake provider |
+| `test/support/workout_test_data.dart` | Fixture dan harness detail |
+
+### 11.5 File diubah
+
+| File | Perubahan |
+|---|---|
+| `pubspec.yaml`, `pubspec.lock` | Dua dependency yang disetujui |
+| `lib/main.dart` | Registrasi `WorkoutRemoteProvider` dan `WorkoutRepository` |
+| `lib/core/routing/app_routes.dart` | Route detail + `movementDetailPath` |
+| `lib/core/routing/app_pages.dart` | `GetPage` detail + binding + middleware |
+| `lib/core/routing/auth_middleware.dart` | Proteksi detail; path query dinormalisasi sebelum pencocokan |
+| `lib/features/muscles/presentation/widgets/movement_card.dart` | `onTap` opsional |
+| `lib/features/muscles/presentation/screens/movement_list_screen.dart` | Navigasi ke detail + filter aktif |
+| `lib/shared/widgets/app_button.dart` | Label fleksibel agar tidak overflow pada 320 px |
+| `test/features/muscles/movement_list_screen_test.dart` | Kartu kini tappable |
+| `test/core/routing/auth_guard_test.dart` | Proteksi detail + query + encoding slug |
+| `docs/api-contract.md`, `docs/architecture.md`, `docs/development-roadmap.md`, `docs/progress.md` | Status Sprint 4 |
+
+### 11.6 Perilaku kunci
+
+- Route detail `/latihan/gerakan/:slug/detail`; filter dikirim sebagai query `tipe=gym|home`.
+- Sebelumnya/berikutnya memakai `Get.offNamed`, sehingga URL selalu sama dengan slug aktif dan back kembali ke daftar.
+- Controller diberi tag slug dan slug ditangkap sekali di `initState`, sehingga route baru tidak memakai controller lama.
+- Sibling berasal dari `GET /api/muscles/{slug}`; kegagalan sibling tidak menggagalkan detail utama.
+- Jika filter tidak cocok dengan slug aktif, navigasi fallback ke seluruh gerakan otot.
+- HTML: blok `<script>`/`<style>` dihapus sebelum parsing; `img`, `iframe`, `video`, `audio`, `object`, `embed`, `svg`, `math`, `link`, dan `meta` dilarang; tautan tidak aktif.
+- Tag tak dikenal diabaikan fail-safe oleh `flutter_html`; teks di dalamnya tidak tampil sampai tag didukung.
+- Player hanya dibuat untuk `videoId` valid; `dispose` dan perubahan `videoId` menutup controller lama. Web hanya menampilkan poster.
+- `equipments` disimpan di DTO tetapi tidak dirender; menu tiga titik tidak ada.
+
+### 11.7 Hasil pengujian
+
+| Perintah | Hasil |
+|---|---|
+| `dart format lib test` | **Bersih** (0 file berubah pada verifikasi akhir) |
+| `flutter analyze` | **No issues found** |
+| `flutter test` | **231 test lulus**, 0 gagal |
+| `flutter build web` | **Berhasil** (`build/web`), warning font Cupertino non-fatal |
+
+Cakupan 73 test baru: model (14), provider (4), repository (7), controller (12), layar (12), navigasi (7), HTML (13), dan portrait (2). Seluruh 158 test Sprint 1–3 tetap lulus. Portrait detail diuji pada 320×568 dan 360×800.
+
+### 11.8 Known issues dan batasan
+
+1. **Build APK masih terblokir** `jlink` JDK 21 pada `path_provider_android`; APK bukan gate Sprint 4, sehingga disposal/runtime player di perangkat belum diverifikasi manual.
+2. **Web tidak mendukung `youtube_player_flutter`**; web menampilkan poster tanpa tombol play. Web bukan target produk.
+3. **Tag HTML tak dikenal dibuang** oleh `flutter_html` (fail-safe). Jika CMS menambah tag baru, teks di dalamnya tidak tampil sampai tag didukung.
+4. **Inline style dari CMS** dapat menurunkan kontras pada tema gelap; toolbar Filament saat ini belum menghasilkan warna inline.
+5. **`image` detail relatif** tetap menjadi placeholder; hanya URL absolut http/https yang dirender. Perbaikan kontrak tetap dijadwalkan Sprint 6.
+6. **Belum ada golden/screenshot test**; visual diverifikasi lewat widget test, build web, dan mockup.
+
+### 11.9 Konfirmasi batas scope
+
+- Hanya Sprint 4 (S4-1–S4-8); tidak ada pekerjaan Sprint 5.
+- Hanya dua dependency yang disetujui ditambahkan.
+- Tidak ada perubahan Laravel, database, migration, `.env`, GraphQL, FastAPI, Flutter SDK, Gradle, AGP, Kotlin, atau Java.
+- Tidak ada commit Git.
+- Sprint 5 belum dimulai.
 
 ---
 
-## 12. Change Log
+## 12. Langkah Berikutnya
+
+1. Pemilik proyek me-review hasil Sprint 4 (detail gerakan, HTML, video, navigasi filter) sebelum melanjutkan.
+2. Jangan memulai Sprint 5 sebelum Sprint 4 disetujui selesai.
+3. Pemilik proyek memutuskan pendekatan toolchain Android untuk kegagalan `jlink` JDK 21; perubahan tersebut membutuhkan approval terpisah.
+4. Uji manual pemutaran video dan disposal player setelah APK dapat dibangun.
+5. Jadwalkan perbaikan kontrak `image` relatif pada `GET /api/muscles/{slug}` dan `/api/workouts/{slug}` sebagai bagian Sprint 6.
+6. Jangan memulai Sprint 7/8 sebelum D6/D7 diputuskan.
+7. Jangan mengimplementasikan version check sebelum D8 diputuskan.
+
+---
+
+## 13. Change Log
 
 | Tanggal | Perubahan |
 |---|---|
@@ -579,3 +704,4 @@ Layout portrait diuji pada **320×568** dan **360×800** untuk Beranda, Peta Tub
 | 12 Desember 2026 | Remediasi Sprint 1: Gradle wrapper 9.7.1 → 8.5; redaksi query parameter `SafeLogInterceptor` + 15 test baru; total 63 test lulus; ownership `android/.gradle` diperbaiki; build APK gagal pada `jlink` JDK 21 (`ModuleTarget is malformed`) dan belum menghasilkan APK |
 | 12 Desember 2026 | Sprint 2: design token dan tema global, 9 komponen reusable, app shell empat tab dengan `IndexedStack` dan GetX, 29 test baru; total 92 test lulus; analyzer bersih; build web berhasil |
 | 13 Desember 2026 | Sprint 3: layer data katalog (DTO/provider/repository cache), Beranda dengan statistik dinamis, Peta Tubuh `CustomPainter`, Daftar Gerakan Gym/Home, integrasi shell/routing; 66 test baru, total 158 test lulus; analyzer bersih; build web berhasil; thumbnail relatif dicatat sebagai known issue |
+| 13 Desember 2026 | Sprint 4: DTO/provider/repository detail, renderer HTML aman (`flutter_html 3.0.0-beta.2`), player YouTube `9.1.2` dengan disposal, navigasi sebelumnya/berikutnya berbasis filter, route detail bertag slug; 73 test baru, total 231 test lulus; analyzer bersih; build web berhasil; label tombol dibuat fleksibel untuk layar 320 px |

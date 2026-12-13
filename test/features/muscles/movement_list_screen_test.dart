@@ -92,7 +92,9 @@ void main() {
     expect(find.textContaining('otot Leher'), findsOneWidget);
   });
 
-  testWidgets('kartu gerakan tidak memiliki aksi atau chevron', (tester) async {
+  testWidgets('kartu gerakan dapat ditekan tanpa chevron tambahan', (
+    tester,
+  ) async {
     await pumpList(tester);
 
     expect(find.byIcon(Icons.chevron_right), findsNothing);
@@ -102,7 +104,7 @@ void main() {
         matching: find.byType(InkWell),
       ),
     );
-    expect(inkWell.onTap, isNull);
+    expect(inkWell.onTap, isNotNull);
   });
 
   testWidgets('error state dan retry memuat ulang detail', (tester) async {

@@ -119,7 +119,7 @@ Respons 429 harus ditampilkan sebagai pesan yang jelas, bukan error generik.
 
 - `guide` dan `common_mistakes` saat ini berupa HTML dari CMS.
 - `image` berupa URL absolut hasil `asset('storage/...')`.
-- Representasi final konten HTML menunggu D9. Sampai diputuskan, Flutter tidak boleh mengasumsikan struktur HTML tertentu.
+- **D9 (final, Sprint 4):** Flutter merender HTML sebagai teks kaya dengan `flutter_html 3.0.0-beta.2`. Blok `<script>`/`<style>` dihapus sebelum parsing; `img`, `iframe`, media, `object`, `embed`, `svg`, `math`, `link`, dan `meta` tidak dirender; tautan tidak aktif. Tag tak dikenal diabaikan secara fail-safe. API tidak perlu mengubah format HTML.
 - FAQ API saat ini mengembalikan `jawaban` yang sudah di-`strip_tags`; perilaku ini perlu diselaraskan dengan kebutuhan tampilan.
 
 ---
@@ -407,13 +407,13 @@ Password tidak pernah dikembalikan.
 | `slug` | string | |
 | `type` | `gym` atau `home` | `both` belum didukung schema |
 | `description` | string/null | |
-| `guide` | string/null | HTML; D9 |
-| `common_mistakes` | string/null | HTML; D9 |
+| `guide` | string/null | HTML; dirender sebagai teks kaya (D9 final) |
+| `common_mistakes` | string/null | HTML; dirender sebagai teks kaya (D9 final) |
 | `video_url` | string/null | |
-| `video_id` | string/null | diturunkan dari URL YouTube |
+| `video_id` | string/null | diturunkan dari URL YouTube; klien hanya menerima 11 karakter `[A-Za-z0-9_-]` |
 | `image` | string/null | URL absolut |
 | `muscle_group` | object | `{id,name,slug}` |
-| `equipments` | array | `[{id,name}]` |
+| `equipments` | array | `[{id,name}]`; diparse, belum dirender |
 
 ### 5.4 Schedule
 
@@ -504,4 +504,4 @@ Klien offline:
 2. `/api/v1` ditambahkan tanpa menghapus `/api` pada Sprint 6.
 3. Flutter hanya perlu mengubah base URL.
 4. Setiap perubahan field, path, atau status code wajib diperbarui di dokumen ini sebelum implementasi.
-5. Kontrak ini belum final untuk bagian yang bertanda “target”, “belum ada”, atau “D6/D7/D9”.
+5. Kontrak ini belum final untuk bagian yang bertanda “target”, “belum ada”, atau “D6/D7”. D9 sudah final sejak Sprint 4.

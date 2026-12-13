@@ -105,7 +105,8 @@ class AppButton extends StatelessWidget {
       children: <Widget>[
         Icon(icon, size: 20),
         const SizedBox(width: AppSpacing.xs),
-        text,
+        // Fleksibel agar label panjang tidak overflow pada layar sempit.
+        Flexible(child: text),
       ],
     );
   }

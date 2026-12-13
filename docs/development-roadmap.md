@@ -159,6 +159,7 @@ Sprint 1 dibagi menjadi tiga kategori agar scope terukur dan tidak melebar.
 **Kandidat package inti Sprint 1:** `get`, `dio`, `flutter_secure_storage`.
 **Kandidat scaffold opsional:** `shared_preferences`, `sqflite`, `path_provider`, `connectivity_plus`.
 **Ditunda ke sprint fitur:** `cached_network_image`, `youtube_player_flutter`, `flutter_html`.
+**Status Sprint 4:** `youtube_player_flutter 9.1.2` dan `flutter_html 3.0.0-beta.2` sudah dipakai; `cached_network_image` belum ditambahkan.
 **Ditunda sampai D6:** `graphql_flutter`.
 
 ### 4.6 Technical approach
@@ -211,10 +212,12 @@ Sprint 1 dibagi menjadi tiga kategori agar scope terukur dan tidak melebar.
 - Daftar gerakan per otot dengan filter Gym/Home.
 - Catatan: statistik kalori dan rekomendasi mockup tidak dibuat tanpa approval (D4).
 
-### Sprint 4 — Workout Features
+### Sprint 4 — Workout Features (selesai)
 - Detail gerakan: video YouTube, deskripsi, langkah, kesalahan umum.
-- Navigasi sebelumnya/berikutnya.
-- Keputusan D9 (HTML vs struktur) harus selesai sebelum implementasi konten.
+- Renderer HTML aman (`flutter_html 3.0.0-beta.2`); script/style dibuang, media/iframe/gambar dilarang, tautan nonaktif.
+- Video Android/iOS dengan `youtube_player_flutter 9.1.2`; web poster-only; controller player di-dispose.
+- Navigasi sebelumnya/berikutnya mengikuti filter Gym/Home aktif dan mengganti route detail (tanpa menumpuk).
+- Route detail `/latihan/gerakan/:slug/detail` terproteksi; query `tipe=gym|home` opsional.
 
 ### Sprint 5 — Schedule, FAQ, and Feedback
 - Daftar template jadwal.
@@ -269,8 +272,8 @@ Sprint 1 dibagi menjadi tiga kategori agar scope terukur dan tidak melebar.
 | `sqflite` | 2.4.1 | `^3.5.0` | `>=3.7.0` | 2.4.2+ memerlukan Dart lebih baru |
 | `path_provider` | 2.1.5 | `^3.4.0` | `>=3.22.0` | 2.1.6 memerlukan Dart 3.10+ |
 | `cached_network_image` | 3.4.1 | `^3.0.0` | `>=3.10.0` | 4.x memerlukan Dart 3.12+ |
-| `youtube_player_flutter` | 9.1.3 | `^3.5.0` | `>=3.24.0` | 10.x+ memerlukan Dart 3.10+ |
-| `flutter_html` | 3.0.0 | `>=3.2.0 <4.0.0` | `>=3.0.0` | Hanya jika D9 memilih render HTML |
+| `youtube_player_flutter` | 9.1.2 | `^3.5.0` | `>=3.24.0` | 9.1.3 memakai `Color.withValues` yang tidak ada di Flutter 3.24.3; 10.x+ memerlukan Dart 3.10+ |
+| `flutter_html` | 3.0.0-beta.2 | `>=3.2.0 <4.0.0` | `>=3.0.0` | 3.0.0 membutuhkan `collection ^1.19.0`, sedangkan Flutter 3.24.3 mem-pin `1.18.0`; beta.2 resolve dan dipakai Sprint 4 |
 | `graphql_flutter` | 5.3.0 | `>=3.0.0 <4.0.0` | `>=2.11.0` | Hanya setelah D6 disetujui |
 | `flutter_lints` | 5.0.0 | `^3.5.0` | — | Proyek saat ini memakai 4.0.0; upgrade opsional |
 
@@ -311,7 +314,7 @@ flowchart LR
 | Package terbaru tidak kompatibel dengan Flutter 3.24.3 | Tinggi | Pin versi pada tabel audit; verifikasi `pub get` |
 | API Laravel berubah saat Sprint 6 | Tinggi | Adapter envelope; dokumentasi kontrak; test kontrak |
 | Checklist level hari vs detail | Tinggi | D3 disetujui; implementasi model di Sprint 6 |
-| Konten HTML tidak konsisten | Sedang | D9 sebelum Sprint 4 |
+| Konten HTML tidak konsisten | Sedang | D9 final: `AppRichContent` sanitasi script/style + denylist tag; tag tak dikenal fail-safe |
 | Mockup menambah fitur tanpa BRD | Sedang | D4; review desain setiap sprint |
 | GraphQL/FastAPI tanpa use case | Tinggi | Gate approval Sprint 7/8 |
 | Git belum di-commit setelah audit/revisi | Sedang | Repo sudah ada (`main`); commit Sprint 0 menunggu review |

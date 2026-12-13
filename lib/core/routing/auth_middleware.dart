@@ -10,6 +10,7 @@ import 'app_routes.dart';
 const Set<String> protectedRoutes = <String>{
   AppRoutes.shell,
   AppRoutes.movementList,
+  AppRoutes.movementDetail,
 };
 
 /// Menentukan redirect route berdasarkan status sesi.
@@ -34,12 +35,15 @@ bool isProtectedRoute(String route) {
 }
 
 bool _matchesPattern(String pattern, String route) {
-  if (pattern == route) {
+  // Middleware menerima nama route apa adanya, termasuk query string.
+  // Bandingkan hanya path agar `/detail?tipe=gym` tetap terproteksi.
+  final path = Uri.tryParse(route)?.path ?? route;
+  if (pattern == path) {
     return true;
   }
 
   final patternSegments = pattern.split('/');
-  final routeSegments = route.split('/');
+  final routeSegments = path.split('/');
   if (patternSegments.length != routeSegments.length) {
     return false;
   }

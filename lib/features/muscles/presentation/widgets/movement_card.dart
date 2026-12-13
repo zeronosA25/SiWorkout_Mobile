@@ -8,17 +8,19 @@ import '../../../../shared/widgets/app_network_image.dart';
 
 /// Kartu ringkasan gerakan pada daftar gerakan.
 ///
-/// Sprint 3 tidak membuka detail gerakan, sehingga kartu tidak memiliki aksi
-/// dan tidak menampilkan affordance palsu.
+/// Kartu dapat membuka halaman Detail Gerakan. Tidak ada chevron karena
+/// affordance tap sudah ditandai oleh [AppCard].
 class MovementCard extends StatelessWidget {
   const MovementCard({
     required this.movement,
     required this.muscleName,
+    this.onTap,
     super.key,
   });
 
   final MovementSummary movement;
   final String muscleName;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +28,7 @@ class MovementCard extends StatelessWidget {
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
+      onTap: onTap,
       child: Row(
         children: <Widget>[
           AppNetworkImage(
